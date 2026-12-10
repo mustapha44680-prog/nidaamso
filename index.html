@@ -688,6 +688,18 @@ function setupYears(){
   document.getElementById('kh-month').value=selMonth;
 }
 
+// Supabase returns at most 1000 rows per request, so read big tables page by page
+async function fetchAll(table,orderCol,asc){
+  const size=1000,out=[];
+  for(let from=0;;from+=size){
+    const r=await db.from(table).select('*').order(orderCol,{ascending:asc}).order('id',{ascending:asc}).range(from,from+size-1);
+    if(r.error)return{data:null,error:r.error};
+    const part=r.data||[];
+    out.push(...part);
+    if(part.length<size)break;
+  }
+  return{data:out,error:null};
+}
 async function loadAll(){
   await Promise.resolve(); // let the page finish initialising first
   applySectionUI();
@@ -696,9 +708,9 @@ async function loadAll(){
   try{
     if(!db||!navigator.onLine)throw new Error('offline');
     const[sr,pr,er,tr]=await Promise.all([
-      db.from('students').select('*').order('created_at'),
-      db.from('payments').select('*'),
-      db.from('expenses').select('*').order('created_at',{ascending:false}),
+      fetchAll('students','created_at',true),
+      fetchAll('payments','created_at',true),
+      fetchAll('expenses','created_at',false),
       db.from('teachers').select('*').order('created_at')
     ]);
     const bad=sr.error||pr.error||er.error;
@@ -1673,7 +1685,7 @@ async function syncQueue(){
   }
   syncing=false;
   if(ok){
-    try{const pr=await db.from('payments').select('*');if(!pr.error){allPayments=pr.data||[];saveCache();}}catch(e){}
+    try{const pr=await fetchAll('payments','created_at',true);if(!pr.error){allPayments=pr.data||[];saveCache();}}catch(e){}
     mergePending();
     try{refreshAccordion();}catch(e){}
     refreshDash();

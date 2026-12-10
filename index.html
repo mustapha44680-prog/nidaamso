@@ -192,6 +192,7 @@ input:focus,select:focus{outline:none;border-color:#1a7a3f;background:#fff}
     <div class="tab active" onclick="showTab('dash')" id="tab-dash">Guud</div>
     <div class="tab" onclick="showTab('add')" id="tab-add">Arday</div>
     <div class="tab" onclick="showTab('collect')" id="tab-collect">Fasalada</div>
+    <div class="tab" onclick="showTab('copy')" id="tab-copy">📄 Copy</div>
     <div class="tab" onclick="showTab('kharashaad')" id="tab-kharashaad" style="display:none">Kharashaad</div>
     <div class="tab" onclick="showTab('report')" id="tab-report">Warbixin</div>
     <div class="tab" onclick="showTab('settings')" id="tab-settings" style="display:none">⚙️</div>
@@ -374,6 +375,25 @@ input:focus,select:focus{outline:none;border-color:#1a7a3f;background:#fff}
         </div>
         <div id="kh-list"><div class="loading"><div class="spinner"></div>La soo rarayo...</div></div>
       </div>
+      </div>
+    </div>
+
+    <!-- EXAM COPY -->
+    <div id="pane-copy" class="pane">
+      <div class="card">
+        <div class="card-title">📄 Copy-ga Imtixaanka</div>
+        <div style="font-size:12px;color:#666;margin-bottom:6px">$0.50 ardayga kasta, labada bilood oo kaliya: bisha 7 (Luulyo) iyo bisha 12 (Diseembar). Ardayda dhaafay iyo bilaashka ah waa ku jiraan.</div>
+        <div class="grid2">
+          <div><label>Bisha imtixaanka</label><select id="cp-month" onchange="setCopyPeriod()"><option value="07">Bisha 7 (Jul)</option><option value="12">Bisha 12 (Dec)</option></select></div>
+          <div><label>Sannadka</label><select id="cp-year" onchange="setCopyPeriod()"></select></div>
+        </div>
+      </div>
+      <div id="cp-summary"></div>
+      <div class="card">
+        <div class="card-title" id="cp-list-title">Fasalada</div>
+        <select id="cp-class" onchange="setCopyClass()" style="margin-bottom:8px"></select>
+        <input id="cp-q" placeholder="🔍 Raadi magac ardayga" oninput="setCopyQ()" style="margin-bottom:10px">
+        <div id="cp-list"></div>
       </div>
     </div>
 
@@ -560,6 +580,8 @@ const SURL='https://bmtzsdkralcukrkbsmsf.supabase.co';
 const SKEY='sb_publishable_XVMXJojzz6kOZFIBI-kgCw_wOS7Halg';
 const db=(typeof supabase!=='undefined')?supabase.createClient(SURL,SKEY):null;
 var usingCache=false,cacheTime=0,syncing=false;
+var examCopies=[],examErr='',copyMonth='',copyYear='',copyClassSel='',copyQ='';
+const COPY_FEE=0.5;
 
 const ACCOUNTS={
   admin:   {password:'admin123',     role:'admin',   label:'Admin'},
@@ -674,6 +696,7 @@ function showTab(id){
   if(id==='collect'){renderMonthChips();renderClassBoxes();}
   if(id==='report')renderReport();
   if(id==='dash')refreshDash();
+  if(id==='copy')renderCopyTab();
   if(id==='kharashaad'){renderKhMonthChips();renderExpenseList();renderTeachers();}
 }
 
@@ -707,11 +730,12 @@ async function loadAll(){
   usingCache=false;
   try{
     if(!db||!navigator.onLine)throw new Error('offline');
-    const[sr,pr,er,tr]=await Promise.all([
+    const[sr,pr,er,tr,ec]=await Promise.all([
       fetchAll('students','created_at',true),
       fetchAll('payments','created_at',true),
       fetchAll('expenses','created_at',false),
-      db.from('teachers').select('*').order('created_at')
+      db.from('teachers').select('*').order('created_at'),
+      fetchAll('exam_copies','created_at',true)
     ]);
     const bad=sr.error||pr.error||er.error;
     if(bad)throw new Error(bad.message);
@@ -719,6 +743,7 @@ async function loadAll(){
     allPayments=pr.data||[];
     expenses=er.data||[];
     teachers=tr.error?[]:(tr.data||[]);teachersErr=tr.error?tr.error.message:'';
+    examCopies=ec.error?[]:(ec.data||[]);examErr=ec.error?ec.error.message:'';
     saveCache();
   }catch(e){
     usingCache=true;
@@ -1614,7 +1639,7 @@ function sendReminder(sid){
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();}
 function exportBackup(){
   if(!isAdmin())return;
-  dl('madarasada-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({students,payments:allPayments,expenses,teachers},null,1),'application/json');
+  dl('madarasada-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({students,payments:allPayments,expenses,teachers,examCopies},null,1),'application/json');
 }
 function exportCSV(kind){
   if(!isAdmin())return;
@@ -1637,13 +1662,13 @@ function needOnline(){
   return false;
 }
 function saveCache(){
-  try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),students,payments:allPayments.filter(p=>!p._pending),expenses,teachers}));cacheTime=Date.now();}catch(e){}
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),students,payments:allPayments.filter(p=>!p._pending),expenses,teachers,examCopies}));cacheTime=Date.now();}catch(e){}
 }
 function loadCache(){
   try{
     const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
     if(!c||!c.students)return false;
-    students=c.students||[];allPayments=c.payments||[];expenses=c.expenses||[];teachers=c.teachers||[];teachersErr='';
+    students=c.students||[];allPayments=c.payments||[];expenses=c.expenses||[];teachers=c.teachers||[];teachersErr='';examCopies=c.examCopies||[];examErr='';
     cacheTime=c.t||0;return true;
   }catch(e){return false;}
 }
@@ -1711,6 +1736,93 @@ window.addEventListener('online',()=>{
   if(usingCache)loadAll();else{renderNetBar();syncQueue();}
 });
 setInterval(()=>{if(sessionStorage.getItem('mad-user'))syncQueue();},60000);
+
+// ===== COPY-GA IMTIXAANKA (JUL + DEC) =====
+function copyDefaults(){
+  if(copyMonth&&copyYear)return;
+  const m=parseInt(selMonth),y=parseInt(selYear);
+  if(m===7||m===12){copyMonth=String(m).padStart(2,'0');copyYear=String(y);}
+  else if(m>7&&m<12){copyMonth='07';copyYear=String(y);}
+  else if(m>12){copyMonth='12';copyYear=String(y);}
+  else{copyMonth='12';copyYear=String(y-1);}
+}
+function copyRow(sid){
+  return examCopies.find(e=>e.student_id===sid&&String(e.year)===String(copyYear)&&String(e.month).padStart(2,'0')===copyMonth);
+}
+function setCopyPeriod(){
+  copyMonth=document.getElementById('cp-month').value;
+  copyYear=document.getElementById('cp-year').value;
+  renderCopyTab();
+}
+function setCopyClass(){copyClassSel=document.getElementById('cp-class').value;renderCopyList();}
+function setCopyQ(){copyQ=document.getElementById('cp-q').value;renderCopyList();}
+function pickCopyClass(i){
+  copyClassSel=CLASSES[i];document.getElementById('cp-class').value=copyClassSel;renderCopyList();
+}
+function renderCopyTab(){
+  copyDefaults();
+  const y=now.getFullYear();
+  const ys=[y-1,y,y+1];if(!ys.includes(parseInt(copyYear)))ys.push(parseInt(copyYear));
+  document.getElementById('cp-year').innerHTML=ys.sort().map(v=>`<option>${v}</option>`).join('');
+  document.getElementById('cp-year').value=copyYear;
+  document.getElementById('cp-month').value=copyMonth;
+  const cs=document.getElementById('cp-class');
+  cs.innerHTML='<option value="">Dhammaan fasalada</option>'+CLASSES.map(c=>`<option>${c}</option>`).join('');
+  cs.value=copyClassSel;
+  const sum=document.getElementById('cp-summary');
+  if(examErr){
+    sum.innerHTML='<div class="card"><div class="empty" style="color:#c0392b">Table-ka copy-ga weli ma jiro. Supabase SQL Editor ku orod koodhka ku jira faylka <b>supabase-sql-copy.txt</b>, kadibna dib u cusboonaysii.<br><small>'+escH(examErr)+'</small></div></div>';
+    document.getElementById('cp-list').innerHTML='';return;
+  }
+  const total=students.length,paid=students.filter(st=>copyRow(st.id)).length,unpaid=total-paid;
+  const bx=(n,l,c)=>`<div class="stat"><div class="num" style="color:${c}">${n}</div><div class="lbl">${l}</div></div>`;
+  sum.innerHTML='<div class="stats-grid" style="margin-bottom:12px">'
+    +bx(total,'Ardayda oo dhan','#14231a')+bx(paid,'✅ Bixiyey','#1a7a3f')+bx(unpaid,'❌ Lama bixin','#c0392b')
+    +bx(money(paid*COPY_FEE),'La ururiyey','#1a7a3f')+bx(money(unpaid*COPY_FEE),'Lacagta maqan','#c0392b')+bx(money(total*COPY_FEE),'La filayo','#1a6b8a')+'</div>';
+  renderCopyList();
+}
+function renderCopyList(){
+  const el=document.getElementById('cp-list');if(!el||examErr)return;
+  const q=normName(copyQ);
+  const title=document.getElementById('cp-list-title');
+  if(!copyClassSel&&!q){
+    title.textContent='Fasal kasta';
+    el.innerHTML='<div class="sc"><table style="width:100%;border-collapse:collapse;font-size:13px">'+CLASSES.map((c,i)=>{
+      const L=students.filter(st=>st.class===c),p=L.filter(st=>copyRow(st.id)).length;
+      return `<tr onclick="pickCopyClass(${i})" style="cursor:pointer;border-bottom:1px solid #eee"><td style="padding:10px 4px;font-weight:700">${c}</td><td style="padding:10px 4px;text-align:left;white-space:nowrap">${p}/${L.length}</td><td style="padding:10px 4px;text-align:left;font-weight:800;color:#1a7a3f">${money(p*COPY_FEE)}</td></tr>`;
+    }).join('')+'</table></div><div style="font-size:12px;color:#888;margin-top:8px">Fasal riix si aad ardayda u aragto oo aad u diiwaangeliso.</div>';
+    return;
+  }
+  title.textContent=copyClassSel||'Natiijada raadinta';
+  let L=students.filter(st=>(!copyClassSel||st.class===copyClassSel)&&(!q||normName(st.name).includes(q)));
+  L.sort((a,b)=>(copyRow(a.id)?1:0)-(copyRow(b.id)?1:0)||a.name.localeCompare(b.name,'so'));
+  el.innerHTML=L.length?L.map(st=>{
+    const r=copyRow(st.id);
+    const tags=(st.passed?' <span style="background:#6b1a8a;color:#fff;font-size:10px;padding:1px 6px;border-radius:6px">🎓 Dhaafid</span>':'')+(st.exempt?' <span style="background:#fef3d0;color:#b7791f;font-size:10px;padding:1px 6px;border-radius:6px">🆓</span>':'');
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee"><div><div style="font-weight:700;font-size:14px">${escH(st.name)}${tags}</div>${copyClassSel?'':`<div style="font-size:11px;color:#888">${escH(st.class)}</div>`}</div>
+    <div>${r?`<span style="color:#1a7a3f;font-weight:800;font-size:12px">✅ ${money(r.amount||COPY_FEE)}</span> <button class="btn-edit" onclick="toggleCopy('${st.id}')">↩</button>`:`<button class="btn-pay" onclick="toggleCopy('${st.id}')">Diiwaangeli ${money(COPY_FEE)}</button>`}</div></div>`;
+  }).join(''):'<div class="empty">Arday lama helin</div>';
+}
+async function toggleCopy(sid){
+  if(needOnline())return;
+  const ex=copyRow(sid);
+  if(ex){
+    if(!confirm('Ma soo celisaa lacagta copy-ga?'))return;
+    const{error}=await db.from('exam_copies').delete().eq('id',ex.id);
+    if(error){toast('Khalad: '+error.message,'error');return;}
+    examCopies=examCopies.filter(e=>e.id!==ex.id);
+    toast('Lacagta waa la soo celiyey');
+  } else {
+    const row={student_id:sid,year:String(copyYear),month:copyMonth,amount:COPY_FEE};
+    const r=await db.from('exam_copies').insert(row).select();
+    if(r.error&&(r.error.code==='23505'||/duplicate/i.test(r.error.message||''))){
+      const f=await fetchAll('exam_copies','created_at',true);if(!f.error)examCopies=f.data||[];
+    } else if(r.error){toast('Khalad: '+r.error.message,'error');return;}
+    else examCopies.push(r.data[0]);
+    toast('📄 Copy-ga waa la diiwaangeliyey');
+  }
+  saveCache();renderCopyTab();
+}
 
 // ===== AUTO-PING — Supabase seegista ka hortag =====
 setInterval(async()=>{

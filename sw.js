@@ -1,6 +1,6 @@
-const CACHE = 'madarasada-v9';
+const CACHE = 'madarasada-v10';
 const ASSETS = [
-  '/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png',
+  './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() =>
       caches.match(req, { ignoreVary: true }).then(r =>
-        r || (req.mode === 'navigate' ? caches.match('/index.html') : undefined)
+        r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)
       )
     )
   );

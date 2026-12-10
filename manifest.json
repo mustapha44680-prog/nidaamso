@@ -2,7 +2,7 @@
   "name": "Nidaamka Lacagta Madarasada",
   "short_name": "Madarasada",
   "description": "Nidaamka maamulka lacagta ardayda madarasada",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#0f5c2e",
   "theme_color": "#1a7a3f",
@@ -20,5 +20,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "./"
 }

@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="so" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a7a3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Madarasada">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Nidaamka Lacagta Madarasada</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f0f4f0;color:#1a2e1a;direction:rtl;min-height:100vh}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f5c2e,#1a7a3f)}
+.login-box{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,0.2)}
+.login-logo{text-align:center;margin-bottom:20px}
+.login-logo h2{font-size:20px;font-weight:800;color:#1a7a3f;margin-bottom:4px}
+.login-logo p{font-size:12px;color:#888}
+.login-role-row{display:flex;gap:8px;margin-bottom:16px}
+.role-btn{flex:1;padding:10px;border:2px solid #ddd;border-radius:10px;background:#fff;font-size:13px;font-weight:700;cursor:pointer;color:#666;font-family:inherit}
+.role-btn.active{border-color:#1a7a3f;background:#e8f8ee;color:#1a7a3f}
+.login-input{width:100%;padding:11px 14px;border:1.5px solid #ddd;border-radius:10px;font-size:14px;font-family:inherit;background:#fafafa;margin-bottom:10px}
+.login-input:focus{outline:none;border-color:#1a7a3f}
+.login-btn{width:100%;padding:13px;background:#1a7a3f;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.login-err{background:#fde8e8;color:#c0392b;padding:8px 12px;border-radius:8px;font-size:12px;margin-bottom:10px;display:none}
+.app-wrap{display:none}
+.header{background:linear-gradient(135deg,#1a7a3f,#0f5c2e);color:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.header-title h1{font-size:16px;font-weight:700;margin-bottom:1px}
+.header-title p{font-size:11px;opacity:.8}
+.header-right{display:flex;align-items:center;gap:8px}
+.user-badge{background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700}
+.logout-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+.tabs{display:flex;background:#0f5c2e;overflow-x:auto}
+.tab{flex:1;min-width:60px;padding:10px 5px;text-align:center;color:rgba(255,255,255,0.7);font-size:11px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.active{color:#fff;border-bottom-color:#f0c040}
+.content{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.card-title{font-size:14px;font-weight:700;color:#1a7a3f;margin-bottom:12px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);border-top:3px solid #1a7a3f}
+.stat .num{font-size:20px;font-weight:800;color:#1a7a3f}
+.stat .lbl{font-size:10px;color:#666;margin-top:2px}
+label{display:block;font-size:12px;font-weight:700;color:#444;margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;font-size:14px;font-family:inherit;background:#fafafa;color:#1a2e1a;margin-bottom:10px}
+input:focus,select:focus{outline:none;border-color:#1a7a3f;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-green{background:#1a7a3f;color:#fff}
+.btn-red{background:#c0392b;color:#fff}
+.btn-ghost{background:#fff;border:2px solid #1a7a3f;color:#1a7a3f}
+.btn-green:active,.btn-red:active,.btn-ghost:active{opacity:.85}
+.pane{display:none}
+.pane.active{display:block}
+/* ACCORDION */
+.acc-item{border-radius:12px;margin-bottom:8px;overflow:hidden;border:2px solid transparent}
+.acc-header{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;cursor:pointer;user-select:none}
+.acc-left{display:flex;align-items:center;gap:10px}
+.acc-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0}
+.acc-title{font-size:14px;font-weight:700}
+.acc-sub{font-size:11px;opacity:.75;margin-top:1px}
+.acc-right{display:flex;align-items:center;gap:8px}
+.acc-pct{font-size:13px;font-weight:800}
+.acc-arrow{font-size:14px;transition:transform .25s;display:inline-block}
+.acc-arrow.open{transform:rotate(90deg)}
+.acc-dots{display:flex;gap:3px;flex-wrap:wrap;max-width:80px}
+.acc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.acc-body{display:none}
+.acc-body.open{display:block}
+.acc-inner{padding:0 12px 12px}
+/* STUDENT CARDS */
+.student-card{border-radius:12px;padding:12px 14px;margin-bottom:8px;border:2px solid transparent}
+.student-card.paid{background:#e8f8ee;border-color:#a8dfbe}
+.student-card.unpaid{background:#fdeaea;border-color:#f5b8b8}
+.student-card.partial{background:#fef8e6;border-color:#f0d080}
+.sc-top{display:flex;justify-content:space-between;align-items:flex-start}
+.sc-name{font-size:14px;font-weight:700}
+.sc-amount{font-size:15px;font-weight:800}
+.sc-amount.paid{color:#1a7a3f}
+.sc-amount.unpaid{color:#c0392b}
+.sc-amount.partial{color:#b7791f}
+.sc-info{font-size:12px;color:#666;margin-top:4px;line-height:1.7}
+.sc-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;margin-top:6px}
+.badge-paid{background:#1a7a3f;color:#fff}
+.badge-unpaid{background:#c0392b;color:#fff}
+.badge-partial{background:#b7791f;color:#fff}
+.sc-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn-pay{padding:6px 12px;border-radius:8px;border:none;background:#1a7a3f;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.btn-del-s{padding:6px 10px;border-radius:8px;border:none;background:#fde8e8;color:#c0392b;font-size:12px;font-weight:700;cursor:pointer}
+.search-wrap{display:flex;align-items:center;background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:8px 12px;margin-bottom:10px;gap:8px}
+.search-wrap input{border:none;outline:none;font-size:14px;font-family:inherit;flex:1;background:transparent;color:#1a2e1a}
+.search-wrap span{color:#aaa;font-size:16px}
+.btn-edit{padding:6px 10px;border-radius:8px;border:none;background:#e8f0fb;color:#2c5aa0;font-size:12px;font-weight:700;cursor:pointer}
+.btn-pass{padding:6px 10px;border-radius:8px;border:none;background:#f0e8fb;color:#6b1a8a;font-size:12px;font-weight:700;cursor:pointer}
+.btn-pass.active{background:#6b1a8a;color:#fff}
+.student-card.passed-card{background:#f5f0ff;border-color:#c9a8f0}
+.passed-ribbon{display:inline-block;background:#6b1a8a;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;margin-right:6px}
+/* MONTH/FILTER CHIPS */
+.chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.chip{padding:6px 12px;border-radius:20px;border:1.5px solid #ddd;background:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:#666;flex-shrink:0}
+.chip.active{background:#1a7a3f;color:#fff;border-color:#1a7a3f}
+.chip.red.active{background:#c0392b;border-color:#c0392b}
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal-box{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:500px;max-height:85vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;color:#1a7a3f;margin-bottom:6px}
+.modal-close{float:left;background:none;border:none;font-size:22px;cursor:pointer;color:#999;line-height:1}
+/* KHARASHAAD */
+.kh-item{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px dashed #eee}
+.kh-item:last-child{border:none}
+.kh-name{font-size:13px;font-weight:700}
+.kh-meta{font-size:11px;color:#888;margin-top:2px}
+.kh-amount{font-size:15px;font-weight:800;color:#c0392b;text-align:left}
+.kh-type{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;margin-top:3px}
+.kh-type.salary{background:#fef3d0;color:#b7791f}
+.kh-type.clean{background:#e8f0fb;color:#2c5aa0}
+.kh-type.other{background:#f0e8fb;color:#6b1a8a}
+.kh-type.food{background:#e8fbf0;color:#1a7a3f}
+.kh-type.rent{background:#fde8e8;color:#c0392b}
+.kh-type.water{background:#e0f4fb;color:#1a6b8a}
+.kh-type.electricity{background:#fff3c4;color:#8a6d00}
+.kh-type.event{background:#fde8f4;color:#a0306e}
+.tc-card{border:1px solid #e5e5e5;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.tc-card.paid{border-color:#a8dfbe;background:#f0faf3}
+.net-box{border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.net-box.positive{background:#e8f8ee;border:2px solid #a8dfbe}
+.net-box.negative{background:#fdeaea;border:2px solid #f5b8b8}
+.net-box .net-label{font-size:12px;font-weight:700;color:#666}
+.net-box .net-num{font-size:22px;font-weight:800}
+.net-box.positive .net-num{color:#1a7a3f}
+.net-box.negative .net-num{color:#c0392b}
+/* REPORT */
+.report-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.report-bar-label{min-width:30px;font-size:11px;color:#555;text-align:right}
+.report-bar-track{flex:1;background:#e8f0e8;border-radius:4px;height:8px;overflow:hidden}
+.report-bar-fill{height:100%;border-radius:4px}
+.report-bar-pct{min-width:32px;font-size:11px;font-weight:700;text-align:left}
+.summary-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #eee}
+.summary-row:last-child{border:none;font-weight:700;font-size:14px;padding-top:8px}
+/* MISC */
+.progress-wrap{background:#e8f5ee;border-radius:8px;height:8px;overflow:hidden;margin:6px 0}
+.progress-bar{height:100%;background:#1a7a3f;border-radius:8px;transition:.4s}
+.empty{text-align:center;padding:30px;color:#999;font-size:13px}
+.loading{text-align:center;padding:30px;color:#888;font-size:13px}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid #ddd;border-top-color:#1a7a3f;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a7a3f;color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.error{background:#c0392b}
+.del-btn-sm{padding:4px 8px;border-radius:6px;border:none;background:#fde8e8;color:#c0392b;font-size:11px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAW1UlEQVR4nL2aeZhU5Zn2f2epvbq6qnrfV3aRTQVBcUUUNIjiQtTwqRNFxZgxZjGJmSQuMZpEwXFGJ0Yc1LgRjYpCRJFFmmaRpVmbXuluuqu7q6u7uvY6y/v9UQ0EjTMm+a7v/FnXOW8997Pc733u90iGYQj+gUuYBpIkIysKAIahEx1oIzLQRjISIJUIY2gJwERWrFgdXuyuXFz+Sjy5NVhsrsw6AkxDQ5JlQPq745D+XgBCmJnAZRmAvvbt9LdvJx7uBmGiWO1Y7dmoFhuqxYokgaFrpFMJtHQCIx1DCAObw4+/bCoF1edhsbkQgKlrSLLy/wKA4MvZEAjTRFEtCGFyrOFdAs2bkZBx55ThySnF6vDhcOdgoqKoNiRZBQSmYZDlthMdHkRLDRMf7ice7iUSOkYqEcZXPJGqqTdgd/oxDB0JCaSvV42vVQEhTCRZQZYkepo307ZnNTaHB1/xeLJzypCtXkzZTZavkGAwTHFx4ZfW+OGPfsp9992LMFL4PDa0RJBULEgqNsBQbzPhviaKRl9IzVk3AZmWlCT5nwcghImiqOhakv0fP0kyFqSwdhZOTwGu7GICIRNXlp+VK19k8Y03UFf3GQuvvhrVYuGFF16gvr6e22+7jXg8zpHGRmprR3HVVVeNLG4SG+ogPtRJKjFMb+s2tGSESXN/jCOrAONrtNT/CECYBopqIRrqYM/aX+IrnkBu2SSszhyyckdjsTqIxWI0NzcRCg3i9/mIJxKMHz8em81Gb28v6XQar9eLx+Nh9erVtLW3cecdd2C1WHE4nVisVhCCxGAzqWiAYE8zPY2fMuHi+8kpnfy/gvhKACeCHwwcpuGjxykdPwe3rxRP/jgcWQUn79u5cydr166lpKSEq666Cp/Pi6qqHDx4kJaWFiZPnoTVamP79u1UVlaRlZVFU1MTu3bt4vDhw9TW1vDzn/+CQO8A6cQAWUofseEBWne/zdjzl1JQNfN/BPE3AZxom3BfE3vXPUrFpCuxu/PILZ+OarHT0txMc0sL+fn5pNNpysvLcTodZGd7T45/Mi147rnnSKfTLLtnGU7H6QGk0yk+/3w3OTm51NbWcOjQQY40NnHttQvpb/sMPR2lacdrTLjgPnLLp33lTHwZgBBIskQyFmLnuz+idNwcsnPLyCmfiWmaGLrOUDhMfX097e1tXH/99RQUZIbWNAWpWB/JWD9Cj+F22jBNk0RSQ8hO7O48bO4CZFk6jeNM0+SJJ55g4sSJzJ8/H1PAYMc2kvEBWnb9iWlXPYwzuwTTNJG+wE5fAiCEiSzL1L/9AP7i8eSXnYGcNYF0OkFeXibja9asIRqNsHDhNThdWeipIYYD+0nFB1BVOxanH9WWjaQ6AIHQE+ipMFp8AGGmsLkL8eRPRLa50dNprFYLe/fuY926dfzg+z/AMA1U1UKwYyvRgXYCLfVMv/apEXaXvxrAib5v3PYisaEuimpn4Sk+h1g8yUsrV3LnnXfi8WRz9OgRysurcDhsBNu3kIz04sqpxZ07CovVdXLx6EArSBJuf9XJ37RUlHjoKPHBVuzZZXhLpmMaAkWB119/g/7+IPfeuwxN05Alk1BnPT3NdVgcPsadt/TL82AYhjAMQ+i6JkzTFOG+ZrH1jXtEoGm9ECIhHn3s16Knp1u0tbWLtrY2YZqGEEKIdHxAdDS8Lga6dghTnLp0LS0MXRORYKtY/7sJ4pPlU0R0qFMYuiZ0PX3yPsM0RKizTvQcflukk0NCzywr3nzzTfHKK68KIYQwTSHiwwHRc/Qvou6Nu8Vg4IgwTVPouiZOxH1aPSRJ4uj2VRTVzqC9a5CPP6knnYqyfv0nVFZWUF5ehiTJxIaOEWheR371RfhLzgYh6Nj7Gq3bn0dWVJBk7J5CCmovIL/2AuyuPJAkZMVCc91ymutWIEkyvtJz8ZZMp6/pQ7R4AMOE6667Dr/fz1tvrSaZjGPPKsDuLiCv8mxad77ypRmQT/S9oqgEu/aiawk8ORW4ckaxZ88u5l5+BYFAD4ZhgKSQjAQY7KqjeNxCbK58dC2VYZXEEMlI31/NkUrphU9SNvtRkBSEECAEsuJEsbhACAwthT2rmIJR8xk4thE9GUQIuOSSi5g9+3wcDicS4M4djSe3EkNPEOz4HEVREcI8NQMZjaOy76PHcXjyyK88F2/heLZs2YzT5aKstIy8vDwMPUlv43sUjJ6PYnFjmhqSpCLLp7Jimia6YWC1WPjVM6/i83pYestVpDUNVVFOikABCCEQho6iWtCSQ/S3fkzR2AX09g3QcewY7qwsXE4HFZVVhPsO09+2lehgL5Mv/wmGriPJMjIIZFUlFu4mFQ/h8pbg9lfS29vLqlWr2LRxE3a7HUmS6G/9FG/JOahWN6ahoSgWQBAbDmAaOqahA6AqClpaoyjHg8dhwTQNlJHAjZH7EpH+k6Rh6Gksdi+ewskE2zdTUFhIf38/9fX1eH1+DMPAmV2G219BKj5AbOg4iqpmKipMEwnoa9uG3ZWDzZWLanUSCoVIpdIsXHg1Ho+HSKgNSVZx+aow9DSKaiEVD3Fs72sgzAy9SRJCCGRZpvXYcWacNY5J46vo6AygKJk2kiQZJBlJljh+8F0SkQCKasXQ07j9tQhTJxnpYf6VV3Lrrbdy+PBhFEXBYnNjd+fjyMqlt7VupFUN5BOydbjvKG5fcUZEmSbjxo1j6dKlWK1WAMKBA/hKzkaYJrKikoz2c+iTR8irOBdXdjEIgRCgKAotx7p58vfv4HBlY3dl88izb9HdO4Asy4hM7+Bw5ZJfNYvGzU8RGzyGrFgQpkl20VQivQ0YpommpTlw4ABr135IOq1hc+Xh9pUS7jtygnaQZUUllQijJYexuvw4PYWsfHElDz30U3Jy/JSUlBIf7kVRbdicPkzTQJgGe9+7j5IJV+POqcbQtdP0u92qMnb0GKTAu6ihj6mtrsGqyhkGkQBJwjA07FmFVE69mX1rHsDQEghhYnPlIYB0fBCr1UZxcREDAyEsFhXZ4saRlYeRGiadjCArFmQJiA12IMsqFpsXSbYwf/4VJBIJEok4ALFQG87sMgAU1cKRT3+Fxe4hv3o2hp4+ubFIkoRhGJQU5TN1fAWtDWtp3b+ec6eMJjfHh67rJyWEJCkYehpv0USycms5tP7fMhQM2LOKSYY7APB4PFRWViJJEorFhcXmRZZVYkOdSNIIjSaGAyhWBzaHG8MwSKcNfDmFFBeXgRBoqTD2rIzeiQ9307HrRWpnfifzQvuFrT3DloI8n5OCSd8m94xvked3ZGj0i29ZkowQgurpd9K9/w0iAy0A2FwFaKlBTCE477zzeX/NOrbv2ImiSEgWB7LFTmI4cGofSCeGUK12kG0oisKWT96hulAiPzcrM5iGjmp1A9C5exWq1Yk7fyy6YSIhQPy1yBJIkkTaMHj2j/X815v1SPJI+whxslKM8LhuGDh9lVjsXjp2rcywmDULPZU8Cfgbc6dRU+4fMRGsqBYHqdjgKQB6OoYiW8n25tJ24EMO71vHjvq1PP3YXSRCh7DY3ciqBQEMtG7A7q1GkWVUVcn0oaKiaRqmaaKqKt2BAeYu+iEx4aUnrDDn+gcZDEdQVRXTNNF0HVlRURQVi6oiSWDzVjLYUZdhMYsd1eZEDzfzH0/cwZo//4HlT95Px5FP8PoLkBULhhY7BUAYaWSrm0N7N/Po409gxAeo8MTYtnMfzzz1EBYlkzk9nSA2PMDES+7lSHMHj/z7Oxzf8wI7V99Jd3eA9o5uurp6WPPxNgaOh9i86xA797dwvOU4H326g66uHo519NDV2cHu1bfRVP8CP1/xDuHhCKNnfpt0MoKuJTIVMhL87jc/YWvdLnLVfkKBDn75yMMc2f8ZqM6Te44MGerTNINfPvE0NkWnqlBGlnTOHpvNoQMHON7VhQSYQsLtUOjsS7LkwVWM9bfTtO4+CmpnU1lZTlV5Ebl5fi67YBpnXzCZknwfHqeN2XPOYtY5E8nNy6Gyoojq6hq8JVMJbPkebr2RxQ+sRJatSEIH2YoEtDQfZf/e3UwdnYUqG0ypteNQ0/z26WdBCFRVPQUA2YJVNUhKOQhMeoZkdFMlEjdJChsDkUwFVIuNklkPceOP3udfF09gdPQZ8qbdT/nkm9D1NJIsY1FVKsuKeGXF98hxq9SW+vjjiu9TWpyPRVUyTKVrVJ+7DM/oxXyj8E+cM87HLQ+tYeqVv0SMhNQbltEkJ9GkiYmF7kEJ3TTBmo0qm6A6TgGQLVk4LWmipo+6ow7iKeiPyHSHZT5q8NIbHBgRYwY3P7KLW66bzzm2txi2TmTCZQ9n6FWxIiEDAtM08Xvd3LRgBrcsmInTYR8RXwKQkRULABMXPEcg6uLb0xrILjyDX7w2gFXNMFNXb4gNh/wEozK9Q4JIQrC71cqwmYvToqHafJmkZmgrDzPUztgKD/+x2Ul7xIPTahKM2dCGo7S0HUOSJJb97DnOmVTNd887yOZ315J/5s0c3vQ7PEVTyMofgyMrH0VWkSVQZJlUMo2iSiiqctLNM0yTRKSXSN9Rov0NeArG0bzteX6/dAXXP36cV9/ZwE0LL+ZoSwcDg27+faNEdZ5JwrDS05bkistyMLQkzqz8UwBcvjIGerZwRk0+snKIpOkmPGxgswgkq5UjbUHe++ADnlv+J266bS7PrIlTW7CESKgTR3A3yaZV9Nu8WPPPwVtzJXkV01FVK4osY1FlLBYr6VSCYNcuIu1rSffvRNLC6NhJSIWEc5fw5sYATivc/J2nmDbazeeN/WSX5FBTmcPuvW3IdhuSI8rE2hxSqRj5vjIEoJqmidtXwvG0yaTRuZhymjPHVNDd20egbwhcdj7a1cPdS5L88eWf896Gnby8WSehWXE5x1PqP5MxRTA+P0hVfA/p7g3EOy7FMep2JMUCksJQsIVk04skeuoIJrw0R87gcNBPY7fE8ZBOLJ7EZhnizNpcVj//IP1dh9lxcJAzz57Asm9ezJ7JzfzXG5tweRXGlmeTSiaxu32Yho4qTB1FtSLZ/JS7LIyr9hCJpTlv2ljeeOUjHCV5BPpU9u7byZ3feZzFCyZS/9INdA87ONCps/tIkLX7VV7RCnBmj+XsGomFY3cwLdqGz3UjVkUj0fALth2I8PbB6expTZEcbifHuo3afJMFY/OYWKZQlm/nrMWPA/DQg6vQ9Wwam9pZ/1kDZ51RhdAMZk4twOtIE7WUZySJMJF0XROKotLTtp10zxb+uCnMjx/dwsJb5lJRnMeKF9eAYqc2Z4BP//sBDq57kJ7mPYTNbNKSC6vDh5AsxFPQOSD4/JiDI6FSbr8owYLZ1ciKwqp1x3h9s8mZhd1Mq0hS7AOrBdCT6MkhHEocrxSjevo1FE25nRk3/oaBVB4Wi8mtiy4mqZmsfOZVXvvP65hSGiH/jJvw5ddgGsYpV8I0dQ59/AiyZxSzbn4RZ04Ny3/2LW747tNYrQrphMS9F3Zw/5LZiOxJZPsKcWTlYrVnIytWJEnC1JNIRphfv7CR5auPQrSdtCZQPGU8/d0ZfHP+FEzVh2x1YqSTGFqcdHyIWLiHUP8xlKGdPPxyK698XgnJIeZdPpP7b53HkgeeRzW62PLCLQR7WphyxU9PGl1qphIGqmrFmTsBpxRiycIzeWZVEw2N7Tz2vcX89g/vEzZSrKzzs+ib45k99SYMQAFMwBzRaTJgAD/63mQKS9YQGtax26yUFHq4/KIZpGQViwrtHd1UlmfawOoFRzEUjIO3XnmKV+qCYEkxdlwVP7nrGm754bMcP3yUZx65FD3aRV7NBafpQTkjChVM06T8jPn0HG/jrhvOpaDIANnGH978mIGeAXQjRTRqZdG9z7Pvs5UoQCqVRuhpJGFgpFNs/HQDob5eABbMmc4Nl5/J3UvmsWDuefz2N78mOthHW3MT2+s2MxgKIfQ0yVQaBdj0/nJu//Fb+IpKcdtlpk8dy74jrbQ2dDBxsptrLhlHMDREyahZmdYZUcEnW+jE+2nr3j9jSbbx+sYgHzUIiooL6A8O0tjaQ3V5HrsPdONMNfLW8ps597K7MAQIQ0OSJJqbWxg9ahSdXV2sWLGCe+5ZBhKs/MOLlJWXcujQYYL9/dx66//BFBKXXnoJYLBu9VPc8pP3GUzlkeu18K0b53L+tDE89tz71H/yKWtfWkK5O4C/Zh6FVeec5pOqJ0ohyQqGoVM9aQE73n2QWxdOZ9u+N2nYMcw3rp7B3PMmI0mQl32Eg00+5i19ncfubWLpHfciuaoIhoZp2H8AIUw2b9rE/HnzqKqq5L333mXRomuora2l/dgxKiqqUSw2DC2OFm7kqRUr+PHz+xH2Qpxu6O3ox+Oys7Ohhfo1n3HfvVOZNtpLR8dwJvgRN+Jk3Kd5o0IgyTLRwU4Ob3iCovFXMGPhowSihfzs+wvxZWeza18z7/9lG0NRA6QUl02CB26/nCnTZpIS2fjyyukPhqgoKyStQ0tLC+PG1JzWt8ZwE+vXf8DDz35I3W6D3FGVBAMBCMeYt+hibl10Idcte5YZVcN88Pv7OLxzDWcv+BWq1Xki7K8AwCmTq/PQXxhs24CaP52LFj9JSCvhB3fPZ/zoSo40d/HnD7dyoKkbNIFsi3LhRDfXXjaJ6VPGM2rUOKx2N3aHi0gkgiwJwkP9tDQfZXP9Pv68sZFdjTpSVgHTxhSSSqX4xpzpmIaJ1aayaVsL/Z1b+eCF+wgcXkfNjH8ht3TS37TY//b5wAmTt/4liHURd4zmyttW0D3gY/EN5zHn/MlIssLufU1sqGvgYFN3hn7iUXCmKfZLFPgdOO0qJhKRuEb/YIreoA6mG7x+7KpA1pN8/+5F9A8Ms+iKGby/YTdPPfMu1UWDfPTyDwm3b8ZfdSGVE+d95SHH/3pCc2TrC5A4jpwziZv/9Xl27kgy6pzxLLxsGhPGVJDltLFhawOf7T7CxLGVfLL1AD2hKCKSxJ7rZUJtKZ/vbUJ1WBldksP8i6cwOBShuz/Ep+u3s+i6S7l27nSW/uy/Cew+xJx5ebz0m7sJHPmE7NLp1Ey95u8/ofkiiJZdrxMJfE7xmIt57D/fY/mqBpBzGDWhjFlTa7j8gilsrD+A3WalPzTMq3/ayKhRZfQEw9w4fyar3tlMejDCfcsWUVmcy/Z9TSSSKXYfasfv97FvRyPIIX5x17ksu/limveso3DsPMonzP3Hz8i+CKK3rZ7WXa9SM34GDa1RHnluPZvqg6DbufCqmZTlu9m+t5HsLCfReAqfx011RSGaZvDW2nruWTyHmWeNIRJL8MzL6znU1I2R0iAWZO7sQv5t2XyqCmTaG3cxZtYd+Iom/POnlF8EkU6EObT5OWxKAn/ReOoajvPiO5+zZmsHRBRwZwOCJTfPJdeXxaGmY7Q0dnL29DMwgdfe3gzRGKDh9gvmnFXEv1w7nbPG5tFz7ACSPY/xs+9EVW1fK/ivDQBOWeaSBMHO3XQeWIPbLpPlL6EnZPLZvi627G7nYGuIjr4EisVGOBSloNBPVVkeBxtbqChwMXlMAbMmlTFjYjGFPonBvk6SuoXKyQvxFY7FNAVCGF9im38awAiMk58bAASP76e3eTMi2U9WlgurI5u0aSWSEISGUximTlrLeEal+R48DgmFJMl4mGgsgeIspKj2AnyFYwC+dtb/CQAjMEZMKWXECtTSCQYDR4gEW9DiQTBiSAgkAZIkEMgYQgLVhc2VhydvFN7CsagjiTB0bcS1/v/wtcrpQEZcOUVF/qs/FyNBmYYGkHHTVPW0Z03TPPnJzj8S+Inr/wIriR945hKtmAAAAABJRU5ErkJggg==" style="width:90px;height:90px;border-radius:50%;border:3px solid #f0c040;margin-bottom:12px;display:block;margin-left:auto;margin-right:auto" alt="Logo">
+      <h2>Nidaamka Lacagta Madarasada</h2>
+      <p>Fadlan gal si aad u isticmaasho nidaamka</p>
+    </div>
+    <div class="login-role-row">
+      <button class="role-btn active" id="role-admin" onclick="selectRole('admin')">Admin</button>
+      <button class="role-btn" id="role-teacher" onclick="selectRole('teacher')">Macallin</button>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <input class="login-input" id="login-user" placeholder="Magaca isticmaalaha" autocomplete="off">
+    <input class="login-input" id="login-pass" type="password" placeholder="Furaha sirta ah">
+    <button class="login-btn" onclick="doLogin()">Gal</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app-wrap" id="app-wrap">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAW1UlEQVR4nL2aeZhU5Zn2f2epvbq6qnrfV3aRTQVBcUUUNIjiQtTwqRNFxZgxZjGJmSQuMZpEwXFGJ0Yc1LgRjYpCRJFFmmaRpVmbXuluuqu7q6u7uvY6y/v9UQ0EjTMm+a7v/FnXOW8997Pc733u90iGYQj+gUuYBpIkIysKAIahEx1oIzLQRjISIJUIY2gJwERWrFgdXuyuXFz+Sjy5NVhsrsw6AkxDQ5JlQPq745D+XgBCmJnAZRmAvvbt9LdvJx7uBmGiWO1Y7dmoFhuqxYokgaFrpFMJtHQCIx1DCAObw4+/bCoF1edhsbkQgKlrSLLy/wKA4MvZEAjTRFEtCGFyrOFdAs2bkZBx55ThySnF6vDhcOdgoqKoNiRZBQSmYZDlthMdHkRLDRMf7ice7iUSOkYqEcZXPJGqqTdgd/oxDB0JCaSvV42vVQEhTCRZQZYkepo307ZnNTaHB1/xeLJzypCtXkzZTZavkGAwTHFx4ZfW+OGPfsp9992LMFL4PDa0RJBULEgqNsBQbzPhviaKRl9IzVk3AZmWlCT5nwcghImiqOhakv0fP0kyFqSwdhZOTwGu7GICIRNXlp+VK19k8Y03UFf3GQuvvhrVYuGFF16gvr6e22+7jXg8zpHGRmprR3HVVVeNLG4SG+ogPtRJKjFMb+s2tGSESXN/jCOrAONrtNT/CECYBopqIRrqYM/aX+IrnkBu2SSszhyyckdjsTqIxWI0NzcRCg3i9/mIJxKMHz8em81Gb28v6XQar9eLx+Nh9erVtLW3cecdd2C1WHE4nVisVhCCxGAzqWiAYE8zPY2fMuHi+8kpnfy/gvhKACeCHwwcpuGjxykdPwe3rxRP/jgcWQUn79u5cydr166lpKSEq666Cp/Pi6qqHDx4kJaWFiZPnoTVamP79u1UVlaRlZVFU1MTu3bt4vDhw9TW1vDzn/+CQO8A6cQAWUofseEBWne/zdjzl1JQNfN/BPE3AZxom3BfE3vXPUrFpCuxu/PILZ+OarHT0txMc0sL+fn5pNNpysvLcTodZGd7T45/Mi147rnnSKfTLLtnGU7H6QGk0yk+/3w3OTm51NbWcOjQQY40NnHttQvpb/sMPR2lacdrTLjgPnLLp33lTHwZgBBIskQyFmLnuz+idNwcsnPLyCmfiWmaGLrOUDhMfX097e1tXH/99RQUZIbWNAWpWB/JWD9Cj+F22jBNk0RSQ8hO7O48bO4CZFk6jeNM0+SJJ55g4sSJzJ8/H1PAYMc2kvEBWnb9iWlXPYwzuwTTNJG+wE5fAiCEiSzL1L/9AP7i8eSXnYGcNYF0OkFeXibja9asIRqNsHDhNThdWeipIYYD+0nFB1BVOxanH9WWjaQ6AIHQE+ipMFp8AGGmsLkL8eRPRLa50dNprFYLe/fuY926dfzg+z/AMA1U1UKwYyvRgXYCLfVMv/apEXaXvxrAib5v3PYisaEuimpn4Sk+h1g8yUsrV3LnnXfi8WRz9OgRysurcDhsBNu3kIz04sqpxZ07CovVdXLx6EArSBJuf9XJ37RUlHjoKPHBVuzZZXhLpmMaAkWB119/g/7+IPfeuwxN05Alk1BnPT3NdVgcPsadt/TL82AYhjAMQ+i6JkzTFOG+ZrH1jXtEoGm9ECIhHn3s16Knp1u0tbWLtrY2YZqGEEKIdHxAdDS8Lga6dghTnLp0LS0MXRORYKtY/7sJ4pPlU0R0qFMYuiZ0PX3yPsM0RKizTvQcflukk0NCzywr3nzzTfHKK68KIYQwTSHiwwHRc/Qvou6Nu8Vg4IgwTVPouiZOxH1aPSRJ4uj2VRTVzqC9a5CPP6knnYqyfv0nVFZWUF5ehiTJxIaOEWheR371RfhLzgYh6Nj7Gq3bn0dWVJBk7J5CCmovIL/2AuyuPJAkZMVCc91ymutWIEkyvtJz8ZZMp6/pQ7R4AMOE6667Dr/fz1tvrSaZjGPPKsDuLiCv8mxad77ypRmQT/S9oqgEu/aiawk8ORW4ckaxZ88u5l5+BYFAD4ZhgKSQjAQY7KqjeNxCbK58dC2VYZXEEMlI31/NkUrphU9SNvtRkBSEECAEsuJEsbhACAwthT2rmIJR8xk4thE9GUQIuOSSi5g9+3wcDicS4M4djSe3EkNPEOz4HEVREcI8NQMZjaOy76PHcXjyyK88F2/heLZs2YzT5aKstIy8vDwMPUlv43sUjJ6PYnFjmhqSpCLLp7Jimia6YWC1WPjVM6/i83pYestVpDUNVVFOikABCCEQho6iWtCSQ/S3fkzR2AX09g3QcewY7qwsXE4HFZVVhPsO09+2lehgL5Mv/wmGriPJMjIIZFUlFu4mFQ/h8pbg9lfS29vLqlWr2LRxE3a7HUmS6G/9FG/JOahWN6ahoSgWQBAbDmAaOqahA6AqClpaoyjHg8dhwTQNlJHAjZH7EpH+k6Rh6Gksdi+ewskE2zdTUFhIf38/9fX1eH1+DMPAmV2G219BKj5AbOg4iqpmKipMEwnoa9uG3ZWDzZWLanUSCoVIpdIsXHg1Ho+HSKgNSVZx+aow9DSKaiEVD3Fs72sgzAy9SRJCCGRZpvXYcWacNY5J46vo6AygKJk2kiQZJBlJljh+8F0SkQCKasXQ07j9tQhTJxnpYf6VV3Lrrbdy+PBhFEXBYnNjd+fjyMqlt7VupFUN5BOydbjvKG5fcUZEmSbjxo1j6dKlWK1WAMKBA/hKzkaYJrKikoz2c+iTR8irOBdXdjEIgRCgKAotx7p58vfv4HBlY3dl88izb9HdO4Asy4hM7+Bw5ZJfNYvGzU8RGzyGrFgQpkl20VQivQ0YpommpTlw4ABr135IOq1hc+Xh9pUS7jtygnaQZUUllQijJYexuvw4PYWsfHElDz30U3Jy/JSUlBIf7kVRbdicPkzTQJgGe9+7j5IJV+POqcbQtdP0u92qMnb0GKTAu6ihj6mtrsGqyhkGkQBJwjA07FmFVE69mX1rHsDQEghhYnPlIYB0fBCr1UZxcREDAyEsFhXZ4saRlYeRGiadjCArFmQJiA12IMsqFpsXSbYwf/4VJBIJEok4ALFQG87sMgAU1cKRT3+Fxe4hv3o2hp4+ubFIkoRhGJQU5TN1fAWtDWtp3b+ec6eMJjfHh67rJyWEJCkYehpv0USycms5tP7fMhQM2LOKSYY7APB4PFRWViJJEorFhcXmRZZVYkOdSNIIjSaGAyhWBzaHG8MwSKcNfDmFFBeXgRBoqTD2rIzeiQ9307HrRWpnfifzQvuFrT3DloI8n5OCSd8m94xvked3ZGj0i29ZkowQgurpd9K9/w0iAy0A2FwFaKlBTCE477zzeX/NOrbv2ImiSEgWB7LFTmI4cGofSCeGUK12kG0oisKWT96hulAiPzcrM5iGjmp1A9C5exWq1Yk7fyy6YSIhQPy1yBJIkkTaMHj2j/X815v1SPJI+whxslKM8LhuGDh9lVjsXjp2rcywmDULPZU8Cfgbc6dRU+4fMRGsqBYHqdjgKQB6OoYiW8n25tJ24EMO71vHjvq1PP3YXSRCh7DY3ciqBQEMtG7A7q1GkWVUVcn0oaKiaRqmaaKqKt2BAeYu+iEx4aUnrDDn+gcZDEdQVRXTNNF0HVlRURQVi6oiSWDzVjLYUZdhMYsd1eZEDzfzH0/cwZo//4HlT95Px5FP8PoLkBULhhY7BUAYaWSrm0N7N/Po409gxAeo8MTYtnMfzzz1EBYlkzk9nSA2PMDES+7lSHMHj/z7Oxzf8wI7V99Jd3eA9o5uurp6WPPxNgaOh9i86xA797dwvOU4H326g66uHo519NDV2cHu1bfRVP8CP1/xDuHhCKNnfpt0MoKuJTIVMhL87jc/YWvdLnLVfkKBDn75yMMc2f8ZqM6Te44MGerTNINfPvE0NkWnqlBGlnTOHpvNoQMHON7VhQSYQsLtUOjsS7LkwVWM9bfTtO4+CmpnU1lZTlV5Ebl5fi67YBpnXzCZknwfHqeN2XPOYtY5E8nNy6Gyoojq6hq8JVMJbPkebr2RxQ+sRJatSEIH2YoEtDQfZf/e3UwdnYUqG0ypteNQ0/z26WdBCFRVPQUA2YJVNUhKOQhMeoZkdFMlEjdJChsDkUwFVIuNklkPceOP3udfF09gdPQZ8qbdT/nkm9D1NJIsY1FVKsuKeGXF98hxq9SW+vjjiu9TWpyPRVUyTKVrVJ+7DM/oxXyj8E+cM87HLQ+tYeqVv0SMhNQbltEkJ9GkiYmF7kEJ3TTBmo0qm6A6TgGQLVk4LWmipo+6ow7iKeiPyHSHZT5q8NIbHBgRYwY3P7KLW66bzzm2txi2TmTCZQ9n6FWxIiEDAtM08Xvd3LRgBrcsmInTYR8RXwKQkRULABMXPEcg6uLb0xrILjyDX7w2gFXNMFNXb4gNh/wEozK9Q4JIQrC71cqwmYvToqHafJmkZmgrDzPUztgKD/+x2Ul7xIPTahKM2dCGo7S0HUOSJJb97DnOmVTNd887yOZ315J/5s0c3vQ7PEVTyMofgyMrH0VWkSVQZJlUMo2iSiiqctLNM0yTRKSXSN9Rov0NeArG0bzteX6/dAXXP36cV9/ZwE0LL+ZoSwcDg27+faNEdZ5JwrDS05bkistyMLQkzqz8UwBcvjIGerZwRk0+snKIpOkmPGxgswgkq5UjbUHe++ADnlv+J266bS7PrIlTW7CESKgTR3A3yaZV9Nu8WPPPwVtzJXkV01FVK4osY1FlLBYr6VSCYNcuIu1rSffvRNLC6NhJSIWEc5fw5sYATivc/J2nmDbazeeN/WSX5FBTmcPuvW3IdhuSI8rE2hxSqRj5vjIEoJqmidtXwvG0yaTRuZhymjPHVNDd20egbwhcdj7a1cPdS5L88eWf896Gnby8WSehWXE5x1PqP5MxRTA+P0hVfA/p7g3EOy7FMep2JMUCksJQsIVk04skeuoIJrw0R87gcNBPY7fE8ZBOLJ7EZhnizNpcVj//IP1dh9lxcJAzz57Asm9ezJ7JzfzXG5tweRXGlmeTSiaxu32Yho4qTB1FtSLZ/JS7LIyr9hCJpTlv2ljeeOUjHCV5BPpU9u7byZ3feZzFCyZS/9INdA87ONCps/tIkLX7VV7RCnBmj+XsGomFY3cwLdqGz3UjVkUj0fALth2I8PbB6expTZEcbifHuo3afJMFY/OYWKZQlm/nrMWPA/DQg6vQ9Wwam9pZ/1kDZ51RhdAMZk4twOtIE7WUZySJMJF0XROKotLTtp10zxb+uCnMjx/dwsJb5lJRnMeKF9eAYqc2Z4BP//sBDq57kJ7mPYTNbNKSC6vDh5AsxFPQOSD4/JiDI6FSbr8owYLZ1ciKwqp1x3h9s8mZhd1Mq0hS7AOrBdCT6MkhHEocrxSjevo1FE25nRk3/oaBVB4Wi8mtiy4mqZmsfOZVXvvP65hSGiH/jJvw5ddgGsYpV8I0dQ59/AiyZxSzbn4RZ04Ny3/2LW747tNYrQrphMS9F3Zw/5LZiOxJZPsKcWTlYrVnIytWJEnC1JNIRphfv7CR5auPQrSdtCZQPGU8/d0ZfHP+FEzVh2x1YqSTGFqcdHyIWLiHUP8xlKGdPPxyK698XgnJIeZdPpP7b53HkgeeRzW62PLCLQR7WphyxU9PGl1qphIGqmrFmTsBpxRiycIzeWZVEw2N7Tz2vcX89g/vEzZSrKzzs+ib45k99SYMQAFMwBzRaTJgAD/63mQKS9YQGtax26yUFHq4/KIZpGQViwrtHd1UlmfawOoFRzEUjIO3XnmKV+qCYEkxdlwVP7nrGm754bMcP3yUZx65FD3aRV7NBafpQTkjChVM06T8jPn0HG/jrhvOpaDIANnGH978mIGeAXQjRTRqZdG9z7Pvs5UoQCqVRuhpJGFgpFNs/HQDob5eABbMmc4Nl5/J3UvmsWDuefz2N78mOthHW3MT2+s2MxgKIfQ0yVQaBdj0/nJu//Fb+IpKcdtlpk8dy74jrbQ2dDBxsptrLhlHMDREyahZmdYZUcEnW+jE+2nr3j9jSbbx+sYgHzUIiooL6A8O0tjaQ3V5HrsPdONMNfLW8ps597K7MAQIQ0OSJJqbWxg9ahSdXV2sWLGCe+5ZBhKs/MOLlJWXcujQYYL9/dx66//BFBKXXnoJYLBu9VPc8pP3GUzlkeu18K0b53L+tDE89tz71H/yKWtfWkK5O4C/Zh6FVeec5pOqJ0ohyQqGoVM9aQE73n2QWxdOZ9u+N2nYMcw3rp7B3PMmI0mQl32Eg00+5i19ncfubWLpHfciuaoIhoZp2H8AIUw2b9rE/HnzqKqq5L333mXRomuora2l/dgxKiqqUSw2DC2OFm7kqRUr+PHz+xH2Qpxu6O3ox+Oys7Ohhfo1n3HfvVOZNtpLR8dwJvgRN+Jk3Kd5o0IgyTLRwU4Ob3iCovFXMGPhowSihfzs+wvxZWeza18z7/9lG0NRA6QUl02CB26/nCnTZpIS2fjyyukPhqgoKyStQ0tLC+PG1JzWt8ZwE+vXf8DDz35I3W6D3FGVBAMBCMeYt+hibl10Idcte5YZVcN88Pv7OLxzDWcv+BWq1Xki7K8AwCmTq/PQXxhs24CaP52LFj9JSCvhB3fPZ/zoSo40d/HnD7dyoKkbNIFsi3LhRDfXXjaJ6VPGM2rUOKx2N3aHi0gkgiwJwkP9tDQfZXP9Pv68sZFdjTpSVgHTxhSSSqX4xpzpmIaJ1aayaVsL/Z1b+eCF+wgcXkfNjH8ht3TS37TY//b5wAmTt/4liHURd4zmyttW0D3gY/EN5zHn/MlIssLufU1sqGvgYFN3hn7iUXCmKfZLFPgdOO0qJhKRuEb/YIreoA6mG7x+7KpA1pN8/+5F9A8Ms+iKGby/YTdPPfMu1UWDfPTyDwm3b8ZfdSGVE+d95SHH/3pCc2TrC5A4jpwziZv/9Xl27kgy6pzxLLxsGhPGVJDltLFhawOf7T7CxLGVfLL1AD2hKCKSxJ7rZUJtKZ/vbUJ1WBldksP8i6cwOBShuz/Ep+u3s+i6S7l27nSW/uy/Cew+xJx5ebz0m7sJHPmE7NLp1Ey95u8/ofkiiJZdrxMJfE7xmIt57D/fY/mqBpBzGDWhjFlTa7j8gilsrD+A3WalPzTMq3/ayKhRZfQEw9w4fyar3tlMejDCfcsWUVmcy/Z9TSSSKXYfasfv97FvRyPIIX5x17ksu/limveso3DsPMonzP3Hz8i+CKK3rZ7WXa9SM34GDa1RHnluPZvqg6DbufCqmZTlu9m+t5HsLCfReAqfx011RSGaZvDW2nruWTyHmWeNIRJL8MzL6znU1I2R0iAWZO7sQv5t2XyqCmTaG3cxZtYd+Iom/POnlF8EkU6EObT5OWxKAn/ReOoajvPiO5+zZmsHRBRwZwOCJTfPJdeXxaGmY7Q0dnL29DMwgdfe3gzRGKDh9gvmnFXEv1w7nbPG5tFz7ACSPY/xs+9EVW1fK/ivDQBOWeaSBMHO3XQeWIPbLpPlL6EnZPLZvi627G7nYGuIjr4EisVGOBSloNBPVVkeBxtbqChwMXlMAbMmlTFjYjGFPonBvk6SuoXKyQvxFY7FNAVCGF9im38awAiMk58bAASP76e3eTMi2U9WlgurI5u0aSWSEISGUximTlrLeEal+R48DgmFJMl4mGgsgeIspKj2AnyFYwC+dtb/CQAjMEZMKWXECtTSCQYDR4gEW9DiQTBiSAgkAZIkEMgYQgLVhc2VhydvFN7CsagjiTB0bcS1/v/wtcrpQEZcOUVF/qs/FyNBmYYGkHHTVPW0Z03TPPnJzj8S+Inr/wIriR945hKtmAAAAABJRU5ErkJggg==" style="width:40px;height:40px;border-radius:50%;border:2px solid #f0c040;flex-shrink:0" alt="Logo">
+      <div class="header-title">
+        <h1>Nidaamka Lacagta Madarasada</h1>
+        <p id="header-sub">Maamul casri ah</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="user-badge" id="user-badge">—</span>
+      <button class="logout-btn" onclick="doLogout()">Bax</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('dash')" id="tab-dash">Guud</div>
+    <div class="tab" onclick="showTab('add')" id="tab-add">Arday</div>
+    <div class="tab" onclick="showTab('collect')" id="tab-collect">Fasalada</div>
+    <div class="tab" onclick="showTab('kharashaad')" id="tab-kharashaad" style="display:none">Kharashaad</div>
+    <div class="tab" onclick="showTab('report')" id="tab-report">Warbixin</div>
+    <div class="tab" onclick="showTab('settings')" id="tab-settings" style="display:none">⚙️</div>
+    <div class="tab" onclick="showTab('settings')" id="tab-settings" style="display:none">⚙️ Settings</div>
+  </div>
+
+  <div class="content">
+    <div id="net-bar" style="display:none"></div>
+
+    <!-- DASHBOARD -->
+    <div id="pane-dash" class="pane active">
+      <div class="stats-grid">
+        <div class="stat"><div class="num" id="st-total">-</div><div class="lbl">Ardayda Hadda Jirta</div><div id="st-passed" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>
+        <div class="stat"><div class="num" id="st-rate">-%</div><div class="lbl">Heerka Bixinta</div></div>
+        <div class="stat"><div class="num" id="st-collected" style="color:#1a7a3f">$-</div><div class="lbl">La Ururiyey</div></div>
+        <div class="stat"><div class="num" id="st-pending" style="color:#c0392b">$-</div><div class="lbl">Lacagta maqan</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat" style="border-top-color:#c0392b"><div class="num" id="st-expenses" style="color:#c0392b">$-</div><div class="lbl">Kharashaadka Bishaan</div></div>
+        <div class="stat" style="border-top-color:#2c5aa0"><div class="num" id="st-net" style="color:#2c5aa0">$-</div><div class="lbl">Faa'iidada Bishaan</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Horumarka Bishaan</div>
+        <div class="progress-wrap"><div class="progress-bar" id="dash-progress" style="width:0%"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px">
+          <span id="dash-cl">Collected: $0</span><span id="dash-tl">Expected: $0</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Weli Lacag Ma Bixin — Bishaan</div>
+        <div id="dash-unpaid"><div class="loading"><div class="spinner"></div>La soo rarayo...</div></div>
+      </div>
+    </div>
+
+    <!-- ADD STUDENT -->
+    <div id="pane-add" class="pane">
+      <div class="card">
+        <div class="card-title">Arday Cusub Ku Dar</div>
+        <label>Magaca Ardayga *</label>
+        <input id="f-name" placeholder="Magaca buuxa">
+        <div class="grid2">
+          <div>
+            <label>Fasalka *</label>
+            <select id="f-class" onchange="refreshSecWrap()">
+              <option value="">Dooro fasalka</option>
+                            <option>Fasalka Quraanka Wiilasha GH</option>
+              <option>Fasalka Quraanka Hablaha GH</option>
+              <option>Fasalka Higaadda Wiilasha GH</option>
+              <option>Fasalka Higaadda Hablaha GH</option>
+              <option>Fasalka Quraanka Wiilasha GD</option>
+              <option>Fasalka Quraanka Hablaha GD</option>
+              <option>Fasalka Higaadda Wiilasha GD</option>
+              <option>Fasalka Higaadda Hablaha GD</option>
+            </select>
+          </div>
+          <div>
+            <label>Lacagta Bisha ($) *</label>
+            <input id="f-fee" type="number" placeholder="20" min="0">
+          </div>
+        </div>
+        <div id="f-section-wrap" style="display:none"><label>Qaybta fasalka (ikhtiyaari)</label><select id="f-section"><option value="">Aan la qaybin</option><option value="1">قسم الأول</option><option value="2">قسم الثاني</option></select></div>
+        <label>Magaca Waalidka / Masuulka</label>
+        <input id="f-parent" placeholder="Magaca aabbe ama hooyo">
+        <label>Lambarka Telefoonka Waalidka</label>
+        <input id="f-phone" placeholder="+252..." type="tel">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#fef3d0;border-radius:10px;padding:10px 14px">
+          <input type="checkbox" id="f-exempt" style="width:20px;height:20px;accent-color:#b7791f;margin-bottom:0;flex-shrink:0">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#b7791f">Badhbixiyay (Bilaash)</div>
+            <div style="font-size:11px;color:#888">Ardaygan lacag lama raadinayo</div>
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="addStudent()">Kaydi Ardayga</button>
+      </div>
+    </div>
+
+    <!-- CLASSES -->
+    <div id="pane-collect" class="pane">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:15px;font-weight:800;color:#1a7a3f">Fasalada</div>
+        <div style="display:flex;gap:6px;align-items:center;font-size:11px;color:#666">
+          <span style="width:10px;height:10px;background:#1a7a3f;border-radius:50%;display:inline-block"></span>Bixiyey
+          <span style="width:10px;height:10px;background:#c0392b;border-radius:50%;display:inline-block"></span>La'aan
+        </div>
+      </div>
+      <div class="chip-row" id="month-chips"></div>
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input id="class-search" placeholder="Baadh magaca ardayga..." oninput="onClassSearch()">
+      </div>
+      <div id="class-accordion"><div class="loading"><div class="spinner"></div>La soo rarayo...</div></div>
+    </div>
+
+    <!-- KHARASHAAD -->
+    <div id="pane-kharashaad" class="pane">
+      <div class="chip-row" id="kh-sub" style="margin-bottom:10px">
+        <div class="chip active" onclick="showKhSub('teachers',this)">👨‍🏫 Macalimiin</div>
+        <div class="chip" onclick="showKhSub('general',this)">🏢 Kharashaad guud</div>
+      </div>
+
+      <div id="kh-sub-teachers">
+        <div class="card">
+          <div class="card-title" id="tc-form-title">Macallin Cusub Ku Dar</div>
+          <label>Magaca macallinka (saddex magac) *</label>
+          <input id="tc-name" placeholder="Tusaale: Axmed Cali Maxamed">
+          <div class="grid2">
+            <div><label>Lambarka telefoonka *</label><input id="tc-phone" type="tel" placeholder="063..."></div>
+            <div><label>Shifdiga uu shaqeeyo *</label>
+              <select id="tc-shift"><option>Subax</option><option>Galab</option><option>Habeen</option><option>Maalinta oo dhan</option></select></div>
+          </div>
+          <label>Mushaharka bisha ($) *</label>
+          <input id="tc-salary" type="number" min="0" step="0.5" placeholder="0">
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button class="btn btn-green" id="tc-save-btn" onclick="saveTeacher()">Kaydi macallinka</button>
+            <button class="btn btn-ghost" id="tc-cancel-btn" style="display:none" onclick="resetTeacherForm()">Jooji</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Liiska Macalimiinta &amp; Mushaharka</div>
+          <div class="chip-row" id="tc-month-chips"></div>
+          <div id="tc-list"><div class="loading"><div class="spinner"></div>La soo rarayo...</div></div>
+        </div>
+      </div>
+
+      <div id="kh-sub-general" style="display:none">
+      <div class="card">
+        <div class="card-title">Kharashaad Cusub Ku Dar</div>
+        <label>Magaca Kharashaadka *</label>
+        <input id="kh-name" placeholder="Tusaale: Kirada dhismaha, Biyaha, Xafladda...">
+        <div class="grid2">
+          <div>
+            <label>Nooca Kharashaadka</label>
+            <select id="kh-type">
+              <option value="rent">Kirada (Rent)</option>
+              <option value="water">Biyaha (Water)</option>
+              <option value="electricity">Laydhka (Electricity)</option>
+              <option value="clean">Nadaafadda (Cleaning)</option>
+              <option value="event">Xafladda (Event)</option>
+              <option value="other">Kale (Others)</option>
+            </select>
+          </div>
+          <div>
+            <label>Lacagta ($) *</label>
+            <input id="kh-amount" type="number" placeholder="0" min="0">
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label>Bisha</label>
+            <select id="kh-month">
+              <option value="01">Jan</option><option value="02">Feb</option>
+              <option value="03">Mar</option><option value="04">Apr</option>
+              <option value="05">May</option><option value="06">Jun</option>
+              <option value="07">Jul</option><option value="08">Aug</option>
+              <option value="09">Sep</option><option value="10">Oct</option>
+              <option value="11">Nov</option><option value="12">Dec</option>
+            </select>
+          </div>
+          <div>
+            <label>Sannadka</label>
+            <select id="kh-year"></select>
+          </div>
+        </div>
+        <label>Faahfaahin dheeraad ah (ikhtiyaari)</label>
+        <input id="kh-note" placeholder="Tusaale: lacagta bishii Mar">
+        <button class="btn btn-red" onclick="addExpense()">Kaydi Kharashaadka</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Liiska Kharashaadka Guud</div>
+        <div class="chip-row" id="kh-month-chips"></div>
+        <div class="chip-row" id="kh-type-chips">
+          <div class="chip red active" onclick="setKhFilter('all',this)">Dhammaan</div>
+          <div class="chip red" onclick="setKhFilter('rent',this)">Kiro</div>
+          <div class="chip red" onclick="setKhFilter('water',this)">Biyo</div>
+          <div class="chip red" onclick="setKhFilter('electricity',this)">Laydh</div>
+          <div class="chip red" onclick="setKhFilter('clean',this)">Nadaafo</div>
+          <div class="chip red" onclick="setKhFilter('event',this)">Xaflad</div>
+          <div class="chip red" onclick="setKhFilter('other',this)">Kale</div>
+        </div>
+        <div id="kh-list"><div class="loading"><div class="spinner"></div>La soo rarayo...</div></div>
+      </div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div id="pane-report" class="pane">
+      <div class="card">
+        <div class="card-title">Warbixinta Sanadka</div>
+        <div class="grid2">
+          <div><label>Sannadka</label><select id="r-year" onchange="renderReport()"></select></div>
+          <div><label>Fasalka</label>
+            <select id="r-class" onchange="renderReport()">
+              <option value="">Dhammaan</option>
+                            <option>Fasalka Quraanka Wiilasha GH</option>
+              <option>Fasalka Quraanka Hablaha GH</option>
+              <option>Fasalka Higaadda Wiilasha GH</option>
+              <option>Fasalka Higaadda Hablaha GH</option>
+              <option>Fasalka Quraanka Wiilasha GD</option>
+              <option>Fasalka Quraanka Hablaha GD</option>
+              <option>Fasalka Higaadda Wiilasha GD</option>
+              <option>Fasalka Higaadda Hablaha GD</option>
+            </select>
+          </div>
+        </div>
+        <div id="report-bars"><div class="empty">Xog ma jirto weli</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Kooban Sanadka (Lacag + Kharashaad)</div>
+        <div id="report-summary"><div class="empty">Xog ma jirto weli</div></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS (admin only) -->
+    <div id="pane-settings" class="pane">
+      <div class="card">
+        <div class="card-title" id="lbl-password-title">⚙️ Furaha Sirta Ah Wax ka Badal</div>
+        <label id="lbl-set-account">Doorso Koontada</label>
+        <select id="set-account">
+          <option value="admin">Admin</option>
+          <option value="macallin">Macallin</option>
+        </select>
+        <label id="lbl-set-newpass">Furaha Cusub *</label>
+        <input id="set-newpass" type="password" placeholder="Furaha cusub">
+        <label id="lbl-set-confirmpass">Xaqiiji Furaha Cusub *</label>
+        <input id="set-confirmpass" type="password" placeholder="Mar labaad geli">
+        <button class="btn btn-green" id="btn-change-pass" onclick="changePassword()">Furaha Badal</button>
+      </div>
+      <div class="card" style="margin-top:4px">
+        <div class="card-title">💾 Kaydka Xogta (Backup)</div>
+        <div style="font-size:12px;color:#888;margin-bottom:10px">Soo deji nuqul xogta ardayda, lacagaha iyo kharashaadka si aan loo lumin.</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-green" onclick="exportBackup()">Soo deji Backup (JSON)</button>
+          <button class="btn btn-ghost" onclick="exportCSV('students')">Ardayda (CSV)</button>
+          <button class="btn btn-ghost" onclick="exportCSV('payments')">Lacagaha (CSV)</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:4px">
+        <div class="card-title">🌐 Luuqada / Language</div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button onclick="setLang('so')" id="lang-so" class="btn btn-green" style="flex:1">🇸🇴 Somali</button>
+          <button onclick="setLang('en')" id="lang-en" class="btn btn-ghost" style="flex:1;border:2px solid #1a7a3f;color:#1a7a3f;background:#fff">🇬🇧 English</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="modal-bg" id="pay-modal" style="display:none" onclick="closeBg(event,'pay-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closePayModal()">×</button>
+    <div class="modal-title" id="modal-student-name">Lacag Geli</div>
+    <div style="font-size:12px;color:#888;margin-bottom:12px" id="modal-info"></div>
+    <label>Lacagta la bixiyey ($)</label>
+    <input id="modal-amount" type="number" placeholder="0" min="0">
+    <label>Qaabka lacag bixinta</label>
+    <select id="modal-method">
+      <option>Caddaan ah</option>
+      <option>ZAAD</option>
+      <option>Cash ah</option>
+      <option>Edahab</option>
+    </select>
+    <button class="btn btn-green" onclick="submitPayment()">Diiwaangeli Lacagta</button>
+  </div>
+</div>
+
+<!-- COMBINED EDIT + MOVE MODAL -->
+<div class="modal-bg" id="edit-modal" style="display:none" onclick="closeBg(event,'edit-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('edit-modal').style.display='none'">×</button>
+    <div class="modal-title" id="edit-modal-title">Xogta Ardayga Wax ka Badal</div>
+    <label>Magaca Ardayga *</label>
+    <input id="edit-name" placeholder="Magaca buuxa">
+    <div class="grid2">
+      <div><label>Fasalka (wax ka badal si loo wareejin karo)</label>
+        <select id="edit-class" onchange="refreshSecWrap()"></select>
+      </div>
+      <div><label>Lacagta Bisha ($)</label>
+        <input id="edit-fee" type="number" min="0">
+      </div>
+    </div>
+    <div id="edit-section-wrap" style="display:none"><label>Qaybta fasalka</label><select id="edit-section"><option value="">Aan la qaybin</option><option value="1">قسم الأول</option><option value="2">قسم الثاني</option></select></div>
+    <label>Magaca Waalidka</label>
+    <input id="edit-parent" placeholder="Magaca aabbe ama hooyo">
+    <label>Telefoonka Waalidka</label>
+    <input id="edit-phone" placeholder="+252..." type="tel">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#fef3d0;border-radius:10px;padding:10px 14px">
+      <input type="checkbox" id="edit-exempt" style="width:20px;height:20px;accent-color:#b7791f;margin-bottom:0;flex-shrink:0">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#b7791f">Badhbixiyay (Bilaash)</div>
+        <div style="font-size:11px;color:#888">Ardaygan lacag lama raadinayo — tirada lacag leh kuma jiri doono</div>
+      </div>
+    </div>
+    <button class="btn btn-green" onclick="submitEditStudent()">Kaydi Isbedelka</button>
+  </div>
+</div>
+
+<!-- SPLIT MODAL -->
+<div class="modal-bg" id="split-modal" style="display:none" onclick="closeBg(event,'split-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('split-modal').style.display='none'">×</button>
+    <div class="modal-title" id="split-title">Qaybi fasalka</div>
+    <div style="font-size:12px;color:#888;margin-bottom:10px">U qaybi ardayda laba qaybood, ama qof kasta gooni u dooro.</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="autoSplit()">Badh-badh u qaybi</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="clearSplit()">Tirtir qaybaha</button>
+    </div>
+    <div id="split-list"></div>
+    <button class="btn btn-green" style="margin-top:12px" onclick="saveSplit()">Kaydi qaybaha</button>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-bg" id="history-modal" style="display:none" onclick="closeBg(event,'history-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('history-modal').style.display='none'">×</button>
+    <div class="modal-title" id="history-title">Taariikhda</div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-bg" id="receipt-modal" style="display:none" onclick="closeBg(event,'receipt-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('receipt-modal').style.display='none'">×</button>
+    <div class="modal-title">🧾 Rasiid</div>
+    <pre id="receipt-text" style="white-space:pre-wrap;font-family:inherit;background:#f4f6f4;padding:12px;border-radius:10px;font-size:13px;margin-bottom:12px"></pre>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a id="receipt-wa" class="btn btn-green" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:none">💬 Ku dir WhatsApp</a>
+      <a id="receipt-sms" class="btn btn-ghost" style="text-align:center;text-decoration:none;display:none">✉️ Ku dir SMS (fariin caadi ah)</a>
+      <button class="btn btn-ghost" onclick="printReceipt()">Daabac</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEND CHOICE MODAL -->
+<div class="modal-bg" id="send-modal" style="display:none" onclick="closeBg(event,'send-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('send-modal').style.display='none'">×</button>
+    <div class="modal-title" id="send-title">Ku dir fariin</div>
+    <pre id="send-text" style="white-space:pre-wrap;font-family:inherit;background:#f4f6f4;padding:12px;border-radius:10px;font-size:13px;margin-bottom:12px"></pre>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a id="send-wa" class="btn btn-green" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">💬 Ku dir WhatsApp</a>
+      <a id="send-sms" class="btn btn-ghost" style="text-align:center;text-decoration:none">✉️ Ku dir SMS (fariin caadi ah)</a>
+    </div>
+    <div style="font-size:11px;color:#888;margin-top:8px">Haddii qofku WhatsApp isticmaalin, dooro SMS.</div>
+  </div>
+</div>
+
+<!-- PARTIAL MODAL -->
+<div class="modal-bg" id="partial-modal" style="display:none" onclick="closeBg(event,'partial-modal')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('partial-modal').style.display='none'">×</button>
+    <div class="modal-title" id="partial-title">Qayb bixiyey</div>
+    <div style="font-size:12px;color:#888;margin-bottom:10px" id="partial-sub"></div>
+    <div id="partial-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SURL='https://bmtzsdkralcukrkbsmsf.supabase.co';
+const SKEY='sb_publishable_XVMXJojzz6kOZFIBI-kgCw_wOS7Halg';
+const db=(typeof supabase!=='undefined')?supabase.createClient(SURL,SKEY):null;
+var usingCache=false,cacheTime=0,syncing=false;
+
+const ACCOUNTS={
+  admin:   {password:'admin123',     role:'admin',   label:'Admin'},
+  macallin:{password:'salaxudiin123',role:'teacher', label:'Macallin'}
+};
+
+// Load saved passwords from localStorage
+(function(){
+  try{
+    const saved = localStorage.getItem('mad-passwords');
+    if(saved){
+      const pw = JSON.parse(saved);
+      if(pw.admin)    ACCOUNTS.admin.password    = pw.admin;
+      if(pw.macallin) ACCOUNTS.macallin.password = pw.macallin;
+    }
+  }catch(e){}
+})();
+
+const CLASSES=['Fasalka Quraanka Wiilasha GH','Fasalka Quraanka Hablaha GH','Fasalka Higaadda Wiilasha GH','Fasalka Higaadda Hablaha GH','Fasalka Quraanka Wiilasha GD','Fasalka Quraanka Hablaha GD','Fasalka Higaadda Wiilasha GD','Fasalka Higaadda Hablaha GD'];
+const MONTHS_SO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CLASS_COLORS=['#1a6b8a','#6b1a8a','#8a6b1a','#1a7a3f','#8a1a3f','#3f1a7a','#7a3f1a','#1a3f7a'];
+const KH_TYPES={salary:'Mushahar',rent:'Kiro',water:'Biyo',electricity:'Laydh',clean:'Nadaafo',event:'Xaflad',food:'Cunto/Biyo',other:'Kale'};
+const KH_COLORS={salary:'salary',rent:'rent',water:'water',electricity:'electricity',clean:'clean',event:'event',food:'food',other:'other'};
+
+let students=[],allPayments=[],expenses=[],currentClass=null,payStudentId=null;
+let currentUser=null,currentRole=null;
+const now=new Date();
+let selYear=String(now.getFullYear());
+let selMonth=String(now.getMonth()+1).padStart(2,'0');
+let selKhMonth=String(now.getMonth()+1).padStart(2,'0');
+let selKhFilter='all';
+let selLoginRole='admin';
+
+// ===== LOGIN =====
+function selectRole(r){
+  selLoginRole=r;
+  document.getElementById('role-admin').classList.toggle('active',r==='admin');
+  document.getElementById('role-teacher').classList.toggle('active',r==='teacher');
+}
+
+function doLogin(){
+  const user=document.getElementById('login-user').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value;
+  const errEl=document.getElementById('login-err');
+  const acc=ACCOUNTS[user];
+  if(!acc||acc.password!==pass||acc.role!==selLoginRole){
+    errEl.textContent='Magaca ama furaha waa khalad. Isku day mar kale.';
+    errEl.style.display='block';return;
+  }
+  errEl.style.display='none';
+  currentUser=user;currentRole=acc.role;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-wrap').style.display='block';
+  document.getElementById('user-badge').textContent=acc.label;
+  document.getElementById('header-sub').textContent=acc.role==='admin'?'Maamulaha — xuquuq buuxa':'Macallin — lacag iyo arday ku dar';
+  if(acc.role==='admin'){
+    document.getElementById('tab-kharashaad').style.display='';
+    document.getElementById('tab-settings').style.display='';
+  } else {
+    document.getElementById('tab-kharashaad').style.display='none';
+    document.getElementById('tab-settings').style.display='none';
+  }
+  sessionStorage.setItem('mad-user',JSON.stringify({user,role:acc.role,label:acc.label}));
+  loadAll();
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function doLogout(){
+  sessionStorage.removeItem('mad-user');
+  currentUser=null;currentRole=null;students=[];allPayments=[];expenses=[];currentClass=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app-wrap').style.display='none';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+(function(){
+  const s=sessionStorage.getItem('mad-user');
+  if(s){try{const d=JSON.parse(s);currentUser=d.user;currentRole=d.role;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-wrap').style.display='block';
+    document.getElementById('user-badge').textContent=d.label;
+    document.getElementById('header-sub').textContent=d.role==='admin'?'Maamulaha — xuquuq buuxa':'Macallin — lacag iyo arday ku dar';
+    if(d.role==='admin'){
+      document.getElementById('tab-kharashaad').style.display='';
+      document.getElementById('tab-settings').style.display='';
+    } else {
+      document.getElementById('tab-kharashaad').style.display='none';
+      document.getElementById('tab-settings').style.display='none';
+    }
+    loadAll().then(()=>{
+      const savedLang=sessionStorage.getItem('mad-lang');
+      if(savedLang&&savedLang!=='so') setLang(savedLang);
+    });}catch(e){}}
+})();
+
+// ===== HELPERS =====
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show'+(type==='error'?' error':'');
+  setTimeout(()=>t.className='toast',3000);
+}
+function isAdmin(){return currentRole==='admin';}
+
+function showTab(id){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='collect'){renderMonthChips();renderClassBoxes();}
+  if(id==='report')renderReport();
+  if(id==='dash')refreshDash();
+  if(id==='kharashaad'){renderKhMonthChips();renderExpenseList();renderTeachers();}
+}
+
+function setupYears(){
+  const y=now.getFullYear();
+  ['r-year','kh-year'].forEach(sid=>{
+    const s=document.getElementById(sid);
+    if(!s)return;
+    s.innerHTML=[y-1,y,y+1].map(yr=>`<option>${yr}</option>`).join('');
+    s.value=y;
+  });
+  document.getElementById('kh-month').value=selMonth;
+}
+
+async function loadAll(){
+  await Promise.resolve(); // let the page finish initialising first
+  applySectionUI();
+  setupYears();
+  usingCache=false;
+  try{
+    if(!db||!navigator.onLine)throw new Error('offline');
+    const[sr,pr,er,tr]=await Promise.all([
+      db.from('students').select('*').order('created_at'),
+      db.from('payments').select('*'),
+      db.from('expenses').select('*').order('created_at',{ascending:false}),
+      db.from('teachers').select('*').order('created_at')
+    ]);
+    const bad=sr.error||pr.error||er.error;
+    if(bad)throw new Error(bad.message);
+    students=sr.data||[];
+    allPayments=pr.data||[];
+    expenses=er.data||[];
+    teachers=tr.error?[]:(tr.data||[]);teachersErr=tr.error?tr.error.message:'';
+    saveCache();
+  }catch(e){
+    usingCache=true;
+    if(!loadCache())toast('Internet la\'aan — xog la keydiyey weli ma jirto','error');
+  }
+  mergePending();
+  refreshDash();renderMonthChips();renderClassBoxes();renderKhMonthChips();renderExpenseList();renderTeachers();
+  renderNetBar();
+  if(!usingCache)syncQueue();
+}
+
+// ===== MONTH CHIPS =====
+function renderMonthChips(){
+  const el=document.getElementById('month-chips');
+  el.innerHTML=MONTHS_SO.map((m,i)=>{
+    const v=String(i+1).padStart(2,'0');
+    return`<div class="chip${v===selMonth?' active':''}" onclick="selectMonth('${v}',this)">${m}</div>`;
+  }).join('');
+}
+function selectMonth(m,el){
+  selMonth=m;
+  document.querySelectorAll('#month-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderClassBoxes();
+}
+
+function renderKhMonthChips(){
+  const h=MONTHS_SO.map((m,i)=>{
+    const v=String(i+1).padStart(2,'0');
+    return`<div class="chip red${v===selKhMonth?' active':''}" onclick="selectKhMonth('${v}')">${m}</div>`;
+  }).join('');
+  ['kh-month-chips','tc-month-chips'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=h;});
+}
+function selectKhMonth(m){
+  selKhMonth=m;
+  renderKhMonthChips();renderExpenseList();renderTeachers();
+}
+function showKhSub(k,el){
+  document.querySelectorAll('#kh-sub .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('kh-sub-teachers').style.display=k==='teachers'?'':'none';
+  document.getElementById('kh-sub-general').style.display=k==='general'?'':'none';
+}
+function setKhFilter(f,el){
+  selKhFilter=f;
+  document.querySelectorAll('#kh-type-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderExpenseList();
+}
+
+// ===== PAYMENTS =====
+function getPaid(sid,year,month){
+  return allPayments.filter(p=>p.student_id===sid&&p.year===String(year)&&p.month===month)
+    .reduce((s,p)=>s+Number(p.amount_paid),0);
+}
+
+// ===== ACCORDION =====
+function renderClassBoxes(){
+  const el=document.getElementById('class-accordion');
+  if(!students.length){el.innerHTML='<div class="empty">Arday ma jiraan weli. Geli tab "Arday".</div>';return;}
+  el.innerHTML=CLASSES.map((cls,i)=>{
+    const clsStudents=students.filter(s=>s.class===cls);
+    const color=CLASS_COLORS[i];
+    const allCnt=secCounts(clsStudents);
+    const passedC=allCnt.passed,exemptC=allCnt.exempt;
+    const hasSecH=clsStudents.some(x=>x.section);
+    const viewH=(hasSecH&&currentClass===cls)?secView[cls]:undefined;
+    const scopeList=viewH!==undefined?clsStudents.filter(x=>(x.section||'0')===viewH):clsStudents;
+    const cnt=secCounts(scopeList);
+    const paidC=cnt.paid,partialC=cnt.partial,unpaidC=cnt.unpaid;
+    const rate=clsStudents.length>0?Math.round((paidC/clsStudents.length)*100):0;
+    const sc1=clsStudents.filter(x=>x.section==='1').length,sc2=clsStudents.filter(x=>x.section==='2').length;
+    const sc0=clsStudents.length-sc1-sc2;
+    const secInfo=(sc1||sc2)?'<div class="acc-sub" style="margin-top:2px;display:flex;flex-wrap:wrap;gap:3px 10px;color:'+CLASS_COLORS[i]+'"><span dir="rtl" style="unicode-bidi:isolate"><bdi>'+SEC['1']+'</bdi>: <b>'+sc1+'</b></span><span dir="rtl" style="unicode-bidi:isolate"><bdi>'+SEC['2']+'</bdi>: <b>'+sc2+'</b></span>'+(sc0>0?'<span dir="ltr" style="unicode-bidi:isolate">Aan la qaybin: <b>'+sc0+'</b></span>':'')+(viewH!==undefined?'<span style="unicode-bidi:isolate">👁 '+(viewH==='0'?'Aan la qaybin':'<bdi>'+SEC[viewH]+'</bdi>')+'</span>':'')+'</div>':'';
+    const isOpen=currentClass===cls;
+    return`<div class="acc-item" style="border-color:${color}40;background:${color}08" id="acc-${i}">
+      <div class="acc-header" style="background:${color}18" onclick="toggleClass('${cls}',${i})">
+        <div class="acc-left">
+          <div class="acc-num" style="background:${color};color:#fff">${i+1}</div>
+          <div>
+            <div class="acc-title" style="color:${color}">${cls}</div>
+            <div class="acc-sub" style="color:${color};display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:3px"><span dir="ltr" style="unicode-bidi:isolate">Ardayda: <b>${allCnt.billable}</b></span>${passedC>0?'<span dir="ltr" style="unicode-bidi:isolate;color:#6b1a8a">🎓 Dhaafid: <b>'+passedC+'</b></span>':''}${exemptC>0?'<span dir="ltr" style="unicode-bidi:isolate;color:#b7791f">🆓 Bilaash: <b>'+exemptC+'</b></span>':''}</div>${secInfo}
+          </div>
+        </div>
+        <div class="acc-right" style="gap:8px;align-items:center">
+          <span onclick="event.stopPropagation();showStatusList('${cls}','paid')" title="Arag ardayda bixiyey" style="cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:#1a7a3f;font-weight:800;font-size:13px;background:#e3f5ea;padding:2px 6px;border-radius:10px">
+            <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#1a7a3f"/><path d="M4 7l2 2 4-4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>${paidC}
+          </span>
+          <span onclick="event.stopPropagation();showStatusList('${cls}','partial')" title="Arag ardayda qayb bixiyey" style="cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:#b7791f;font-weight:800;font-size:13px;background:#fef3d0;padding:2px 6px;border-radius:10px">
+            <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#f5d020" stroke="#b7791f" stroke-width="1.2"/><path d="M7 4v3M7 9.5v.5" stroke="#b7791f" stroke-width="1.8" stroke-linecap="round"/></svg>${partialC}
+          </span>
+          <span onclick="event.stopPropagation();showStatusList('${cls}','unpaid')" title="Arag ardayda lagu leeyahay" style="cursor:pointer;display:inline-flex;align-items:center;gap:3px;color:#c0392b;font-weight:800;font-size:13px;background:#fde8e8;padding:2px 6px;border-radius:10px">
+            <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#c0392b"/><path d="M4.5 4.5l5 5M9.5 4.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>${unpaidC}
+          </span>
+          <span class="acc-arrow${isOpen?' open':''}" id="arr-${i}">&#9654;</span>
+        </div>
+      </div>
+      <div class="acc-body${isOpen?' open':''}" id="body-${i}">
+        <div class="acc-inner" id="inner-${i}">${isOpen?renderStudentsHTML(cls,clsStudents,''):''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleClass(cls,idx){
+  const body=document.getElementById('body-'+idx);
+  const arr=document.getElementById('arr-'+idx);
+  const isOpen=body.classList.contains('open');
+  CLASSES.forEach((_,i)=>{
+    const b=document.getElementById('body-'+i),a=document.getElementById('arr-'+i);
+    if(b){b.classList.remove('open');if(a)a.classList.remove('open');}
+  });
+  if(!isOpen){
+    currentClass=cls;body.classList.add('open');arr.classList.add('open');
+    const q=document.getElementById('class-search').value.trim().toLowerCase();
+    const clsStudents=students.filter(s=>s.class===cls);
+    document.getElementById('inner-'+idx).innerHTML=renderStudentsHTML(cls,clsStudents,q);
+  } else {currentClass=null;}
+}
+
+function onClassSearch(){
+  if(!currentClass)return;
+  const idx=CLASSES.indexOf(currentClass);
+  if(idx<0)return;
+  const q=document.getElementById('class-search').value.trim().toLowerCase();
+  const clsStudents=students.filter(s=>s.class===currentClass);
+  document.getElementById('inner-'+idx).innerHTML=renderStudentsHTML(currentClass,clsStudents,q);
+}
+
+function renderStudentsHTML(cls,clsStudents,q){
+  let list=[...clsStudents];
+  if(q) list=list.filter(s=>s.name.toLowerCase().includes(q)||(s.parent_name||'').toLowerCase().includes(q));
+  if(!list.length) return '<div class="empty">'+(q?'Magac lagu helo ma jirin':'Arday kuma jiraan fasalkan')+'</div>';
+  list.sort((a,b)=>(a.passed?1:0)-(b.passed?1:0)||a.name.localeCompare(b.name,'so'));
+  const rows=[];
+  for(const s of list){
+    const L=LANG[currentLang];
+    const isExempt=!!(s.exempt);
+    const paid=isExempt?0:getPaid(s.id,selYear,selMonth);
+    const fee=Number(s.monthly_fee);
+    const remaining=Math.max(0,fee-paid);
+    const passedFree=!!s.passed&&!isExempt&&paid<fee;
+    let status=isExempt?'exempt':passedFree?'passed':paid>=fee?'paid':paid>0?'partial':'unpaid';
+    const statusLabel=isExempt?L.exempt_lbl:status==='passed'?'🎓 Dhaafid — lacag lagu ma leh':status==='paid'?L.paid_lbl:status==='partial'?L.partial_lbl:L.unpaid_lbl;
+    const amtTxt=isExempt?L.free_lbl:status==='passed'?(paid>0?'$'+paid.toFixed(2):'—'):paid>=fee?'$'+fee.toFixed(2):paid>0?'$'+paid.toFixed(2)+' / $'+fee.toFixed(2):'$0 / $'+fee.toFixed(2);
+    const border=isExempt?'border:2px solid #f0d080;background:#fffbea':status==='passed'?'border:2px solid #c9a8f0;background:#f5f0ff':status==='paid'?'border:2px solid #a8dfbe;background:#e8f8ee':status==='partial'?'border:2px solid #f0d080;background:#fef8e6':'border:2px solid #f5b8b8;background:#fdeaea';
+    const badgeBg=isExempt?'background:#fef3d0;color:#b7791f':status==='passed'?'background:#6b1a8a;color:#fff':status==='paid'?'background:#1a7a3f;color:#fff':status==='partial'?'background:#b7791f;color:#fff':'background:#c0392b;color:#fff';
+    const amtColor=isExempt?'#b7791f':status==='passed'?'#6b1a8a':status==='paid'?'#1a7a3f':status==='partial'?'#b7791f':'#c0392b';
+    const delBtn=isAdmin()?'<button class="btn-del-s" onclick="deleteStudent(\''+s.id+'\',\''+cls+'\')">'+L.del_btn+'</button>':'';
+    const passedRibbon=s.passed?'<span class="passed-ribbon">'+L.passed_lbl+'</span>':'';
+    const monthPays=isExempt?[]:allPayments.filter(p=>p.student_id===s.id&&p.year===selYear&&p.month===selMonth);
+    let payRows='';
+    for(const p of monthPays){
+      payRows+='<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0"><span>$'+Number(p.amount_paid).toFixed(2)+' · '+(p.method||'')+'</span><button onclick="undoPayment(\''+p.id+'\',\''+cls+'\');" style="background:#fde8e8;color:#c0392b;border:none;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700;cursor:pointer">'+L.undo_btn+'</button></div>';
+    }
+    const payHistory=payRows?'<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;font-size:11px;color:#666"><b>'+L.payments_lbl+'</b>'+payRows+'</div>':'';
+    const payBtn=(!isExempt&&status!=='paid'&&status!=='passed')?'<button class="btn-pay" onclick="openPayModal(\''+s.id+'\',\''+s.name.replace(/\'/g,"\\'")+'\','+remaining+','+fee+',\''+cls+'\')">'+( status==='partial'?L.partial_lbl+' $'+remaining.toFixed(2):L.pay_btn)+'</button>':'';
+    const histBtn='<button class="btn-edit" onclick="openHistory(\''+s.id+'\')">📋 '+L.hist_btn+'</button>';
+    const remBtn=(!isExempt&&status!=='paid'&&status!=='passed'&&s.phone)?'<button class="btn-edit" style="background:#e3f5ee;color:#128c7e" onclick="sendReminder(\''+s.id+'\')">💬 '+L.remind_btn+'</button>':'';
+    const passedVal=s.passed?'true':'false';
+    const passBtn=!isAdmin()?'':'<button class="btn-pass'+(s.passed?' active':'')+'" onclick="togglePassed(\''+s.id+'\',\''+cls+'\','+passedVal+');">'+(s.passed?L.passed_lbl:L.pass_btn2)+'</button>';
+    rows.push('<div class="student-card'+(s.passed?' passed-card':'')+'" style="'+border+(s.passed?';border-color:#c9a8f0':'')+'">'
+      +'<div class="sc-top">'
+      +'<div style="flex:1;min-width:0">'
+      +'<div class="sc-name">'+passedRibbon+s.name+'</div>'
+      +'<div class="sc-info">'+(s.parent_name?'<b>Waalidka:</b> '+s.parent_name+'<br>':'')+(s.phone?'<b>Tel:</b> <a href="tel:'+s.phone+'" style="color:#1a6b8a">'+s.phone+'</a>':'')+'</div>'
+      +'<span style="'+badgeBg+';display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;margin-top:6px">'+statusLabel+'</span>'
+      +'</div>'
+      +'<div style="font-size:15px;font-weight:800;color:'+amtColor+';flex-shrink:0">'+amtTxt+'</div>'
+      +'</div>'
+      +'<div class="sc-actions">'+payBtn+histBtn+remBtn+'<button class="btn-edit" onclick="openEditModal(\''+s.id+'\')">'+L.edit_btn+'</button>'+passBtn+delBtn+'</div>'
+      +payHistory
+      +'</div>');
+  }
+  const joinRows=ix=>{let done=false;return ix.map(i=>{let h=rows[i];if(list[i].passed&&!done){done=true;h='<div style="margin:12px 0 6px;padding:6px 12px;border-radius:8px;background:#efe6fa;color:#6b1a8a;font-weight:800;font-size:12px">🎓 Dhaafid — lacag lagu ma leh</div>'+h;}return h;}).join('');};
+  const splitBar=(isAdmin()&&!q&&classQualifies(cls))?'<div style="margin-bottom:8px"><button class="btn-edit" style="background:#1a7a3f;color:#fff" onclick="openSplitModal(\''+cls+'\')">✂️ U qaybi laba qaybood</button></div>':'';
+  const hasSec=clsStudents.some(x=>x.section);
+  if(!hasSec) return splitBar+joinRows(rows.map((_,i)=>i));
+  if(!q){
+    const view=secView[cls];
+    const keyOf=x=>x.section||'0';
+    if(view===undefined){
+      const opts=[['1',SEC['1']],['2',SEC['2']],['0','Aan la qaybin']].filter(o=>clsStudents.some(x=>keyOf(x)===o[0]));
+      return splitBar+'<div style="font-size:13px;color:#666;margin:4px 0 10px">Dooro qaybta aad rabto:</div>'+opts.map(o=>{
+        const grp=clsStudents.filter(x=>keyOf(x)===o[0]);
+        const cc=secCounts(grp);
+        return `<div onclick="chooseSection('${cls}','${o[0]}')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#e8f8ee;border:2px solid #a8dfbe;border-radius:12px;padding:16px;margin-bottom:10px"><div><div style="font-size:18px;font-weight:800;color:#1a7a3f" dir="${o[0]==='0'?'ltr':'rtl'}">${o[1]}</div><div style="font-size:12px;color:#555;margin-top:2px">${cc.billable} arday lagu leeyahay · ✅ ${cc.paid} · 🟡 ${cc.partial} · ❌ ${cc.unpaid}${cc.exempt?' · 🆓 '+cc.exempt:''}${cc.passed?' · 🎓 '+cc.passed+' dhaafid':''}</div></div><span style="font-size:20px;color:#1a7a3f">&#9654;</span></div>`;
+      }).join('');
+    }
+    const idxs=list.map((x,i)=>keyOf(x)===view?i:-1).filter(i=>i>=0);
+    const title=view==='0'?'Aan la qaybin':'<span dir="rtl">'+SEC[view]+'</span>';
+    const vc=secCounts(clsStudents.filter(x=>keyOf(x)===view));
+    const back=`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="btn-edit" onclick="chooseSection('${cls}',null)">&#9664; Dib u noqo</button><div style="font-weight:800;color:#1a7a3f">${title} · ${idxs.length} arday</div></div><div style="font-size:12px;color:#555;margin-top:6px"><span onclick="showStatusList('${cls}','paid')" style="cursor:pointer;background:#e3f5ea;color:#1a7a3f;padding:1px 6px;border-radius:8px;font-weight:700">✅ ${vc.paid} bixiyey</span> · <span onclick="showStatusList('${cls}','partial')" style="cursor:pointer;background:#fef3d0;color:#b7791f;padding:1px 6px;border-radius:8px;font-weight:700">🟡 ${vc.partial} qayb</span> · <span onclick="showStatusList('${cls}','unpaid')" style="cursor:pointer;background:#fde8e8;color:#c0392b;padding:1px 6px;border-radius:8px;font-weight:700">❌ ${vc.unpaid} lama bixin</span>${vc.exempt?' · 🆓 '+vc.exempt+' bilaash':''}${vc.passed?' · 🎓 '+vc.passed+' dhaafid':''}</div></div>`;
+    return splitBar+back+(idxs.length?joinRows(idxs):'<div class="empty">Arday kuma jiraan qaybtan</div>');
+  }
+  return splitBar+['1','2',''].map(k=>{
+    const idx=list.map((x,i)=>(x.section||'')===k?i:-1).filter(i=>i>=0);
+    if(!idx.length) return '';
+    const title=k?'<span dir="rtl">'+SEC[k]+'</span>':'Aan la qaybin';
+    return '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#1a7a3f;background:#e8f8ee;padding:7px 12px;border-radius:8px;margin:10px 0 6px"><span>'+title+'</span><span>'+idx.length+' arday</span></div>'+joinRows(idx);
+  }).join('');
+}
+
+function refreshAccordion(){
+  const openCls=currentClass;
+  renderClassBoxes();
+  if(openCls){
+    const idx=CLASSES.indexOf(openCls);
+    if(idx>=0){
+      const body=document.getElementById('body-'+idx),arr=document.getElementById('arr-'+idx);
+      if(body){body.classList.add('open');arr.classList.add('open');}
+      const inner=document.getElementById('inner-'+idx);
+      const q=document.getElementById('class-search')?document.getElementById('class-search').value.trim().toLowerCase():'';
+      if(inner)inner.innerHTML=renderStudentsHTML(openCls,students.filter(s=>s.class===openCls),q);
+    }
+  }
+}
+
+// ===== PAY MODAL =====
+let payClass=null;
+function openPayModal(sid,name,remaining,fee,cls){
+  payStudentId=sid;payClass=cls;
+  document.getElementById('modal-student-name').textContent='Lacag Geli — '+name;
+  document.getElementById('modal-info').textContent=MONTHS_FULL[parseInt(selMonth)-1]+' '+selYear+' | Hartay: $'+remaining.toFixed(2)+' | Lacagta bisha: $'+fee.toFixed(2);
+  document.getElementById('modal-amount').value=remaining>0?remaining:'';
+  document.getElementById('pay-modal').style.display='flex';
+}
+function closePayModal(){document.getElementById('pay-modal').style.display='none';payStudentId=null;}
+function closeBg(e,id){if(e.target===document.getElementById(id))document.getElementById(id).style.display='none';}
+
+async function submitPayment(){
+  if(!payStudentId){toast('Arday la dooran waayey','error');return;}
+  const amount=parseFloat(document.getElementById('modal-amount').value)||0;
+  const method=document.getElementById('modal-method').value;
+  if(amount<=0){toast('Lacagta geli!','error');return;}
+  const row={student_id:payStudentId,year:selYear,month:selMonth,amount_paid:amount,method};
+  if(!navigator.onLine||!db){queuePayment(row);return;}
+  let data,error;
+  try{({data,error}=await db.from('payments').insert(row).select());}catch(e){error={message:String(e)};}
+  if(error&&isNetErr(error)){queuePayment(row);return;}
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  allPayments.push(data[0]);
+  closePayModal();toast('Lacagta waa la diiwaangeliyey!');setTimeout(()=>showReceipt(data[0].id),60);
+  refreshAccordion();refreshDash();
+}
+
+// ===== LANGUAGE SYSTEM =====
+const LANG = {
+  so: {
+    appName:'Nidaamka Lacagta Madarasada',
+    headerSub_admin:'Maamulaha — xuquuq buuxa',
+    headerSub_teacher:'Macallin — lacag iyo arday ku dar',
+    tab_dash:'Guud', tab_add:'Arday', tab_collect:'Fasalada',
+    tab_kharashaad:'Kharashaad', tab_report:'Warbixin',
+    dash_total:'Ardayda Hadda Jirta', dash_rate:'Heerka Bixinta',
+    dash_collected:'La Ururiyey', dash_pending:"Lacagta maqan",
+    dash_expenses:'Kharashaadka Bishaan', dash_net:"Faa'iidada Bishaan",
+    dash_progress:'Horumarka Bishaan', dash_unpaid:"Weli Lacag Ma Bixin — Bishaan",
+    add_title:'Arday Cusub Ku Dar', add_name:'Magaca Ardayga *',
+    add_class:'Fasalka *', add_fee:'Lacagta Bisha ($) *',
+    add_parent:'Magaca Waalidka / Masuulka', add_phone:'Lambarka Telefoonka Waalidka',
+    add_exempt:'Badhbixiyay (Bilaash)', add_exempt_sub:'Ardaygan lacag lama raadinayo',
+    add_btn:'Kaydi Ardayga',
+    pay_btn:'Lacag Geli', pay_title:'Lacag Diiwaangeli',
+    logout:'Bax', search_ph:'Baadh magaca ardayga...',
+    pass_title:'⚙️ Furaha Sirta Ah Wax ka Badal',
+    pass_account:'Doorso Koontada', pass_new:'Furaha Cusub *',
+    pass_confirm:'Xaqiiji Furaha Cusub *', pass_btn:'Furaha Badal',
+    lang_title:'🌐 Luuqada / Language',
+    exempt_lbl:'🆓 Badhbixiyay', paid_lbl:'Bixiyey',
+    partial_lbl:'Qayb bixiyey', unpaid_lbl:'Weli ma bixin',
+    free_lbl:'Bilaash', edit_btn:'Wax ka Badal',
+    pass_btn2:'Dhaafis', passed_lbl:'✓ Dhaafid', del_btn:'Tirtir',
+    undo_btn:'↩ Soo celi', payments_lbl:'Lacagaha bixiyey:', hist_btn:'Taariikh', remind_btn:'Xusuusin',
+    collected:'Collected', expected:'Expected',
+  },
+  en: {
+    appName:'School Fee Management System',
+    headerSub_admin:'Admin — Full Access',
+    headerSub_teacher:'Teacher — Add Students & Payments',
+    tab_dash:'Dashboard', tab_add:'Students', tab_collect:'Classes',
+    tab_kharashaad:'Expenses', tab_report:'Report',
+    dash_total:'Current Students', dash_rate:'Payment Rate',
+    dash_collected:'Collected', dash_pending:'Pending',
+    dash_expenses:'This Month Expenses', dash_net:'This Month Profit',
+    dash_progress:'This Month Progress', dash_unpaid:'Unpaid — This Month',
+    add_title:'Add New Student', add_name:'Student Name *',
+    add_class:'Class *', add_fee:'Monthly Fee ($) *',
+    add_parent:'Parent / Guardian Name', add_phone:'Parent Phone Number',
+    add_exempt:'Exempt (Free)', add_exempt_sub:'No fee required for this student',
+    add_btn:'Save Student',
+    pay_btn:'Add Payment', pay_title:'Record Payment',
+    logout:'Logout', search_ph:'Search student name...',
+    pass_title:'⚙️ Change Password',
+    pass_account:'Select Account', pass_new:'New Password *',
+    pass_confirm:'Confirm New Password *', pass_btn:'Change Password',
+    lang_title:'🌐 Language / Luuqada',
+    exempt_lbl:'🆓 Exempt', paid_lbl:'Paid',
+    partial_lbl:'Partial', unpaid_lbl:'Unpaid',
+    free_lbl:'Free', edit_btn:'Edit',
+    pass_btn2:'Graduate', passed_lbl:'✓ Graduated', del_btn:'Delete',
+    undo_btn:'↩ Undo', payments_lbl:'Payments made:', hist_btn:'History', remind_btn:'Remind',
+    collected:'Collected', expected:'Expected',
+  }
+};
+let currentLang='so';
+
+function setLang(lang){
+  currentLang=lang;
+  const L=LANG[lang];
+  // Tabs
+  document.getElementById('tab-dash').textContent=L.tab_dash;
+  document.getElementById('tab-add').textContent=L.tab_add;
+  document.getElementById('tab-collect').textContent=L.tab_collect;
+  if(document.getElementById('tab-kharashaad').style.display!=='none')
+    document.getElementById('tab-kharashaad').textContent=L.tab_kharashaad;
+  document.getElementById('tab-report').textContent=L.tab_report;
+  // Header
+  document.querySelector('.header-title h1').textContent=L.appName;
+  // Stat labels
+  const lbls=document.querySelectorAll('.stat .lbl');
+  if(lbls[0]) lbls[0].textContent=L.dash_total;
+  if(lbls[1]) lbls[1].textContent=L.dash_rate;
+  if(lbls[2]) lbls[2].textContent=L.dash_collected;
+  if(lbls[3]) lbls[3].textContent=L.dash_pending;
+  if(lbls[4]) lbls[4].textContent=L.dash_expenses;
+  if(lbls[5]) lbls[5].textContent=L.dash_net;
+  // Lang buttons
+  document.getElementById('lang-so').className='btn '+(lang==='so'?'btn-green':'btn-ghost');
+  document.getElementById('lang-en').className='btn '+(lang==='en'?'btn-green':'btn-ghost');
+  // Logout
+  document.querySelector('.logout-btn').textContent=L.logout;
+  // Re-render to apply new labels
+  refreshDash();
+  renderClassBoxes();
+  sessionStorage.setItem('mad-lang',lang);
+  toast(lang==='so'?'Luuqada waa la badalay — Somali':'Language changed to English');
+}
+
+// ===== CHANGE PASSWORD (admin only) =====
+function changePassword(){
+  const account = document.getElementById('set-account').value;
+  const np = document.getElementById('set-newpass').value.trim();
+  const cp = document.getElementById('set-confirmpass').value.trim();
+  if(!np){toast('Furaha cusub geli!','error');return;}
+  if(np.length < 6){toast('Furaha waa inuu ka badnaadaa 6 xaraf!','error');return;}
+  if(np !== cp){toast('Labada fure ma isku mid — isku day mar kale!','error');return;}
+  // Update in memory
+  ACCOUNTS[account].password = np;
+  // Save to localStorage so it persists after reload
+  try{
+    const existing = JSON.parse(localStorage.getItem('mad-passwords')||'{}');
+    existing[account] = np;
+    localStorage.setItem('mad-passwords', JSON.stringify(existing));
+  }catch(e){}
+  document.getElementById('set-newpass').value='';
+  document.getElementById('set-confirmpass').value='';
+  toast('✓ Furaha '+(account==='admin'?'Admin':'Macallin')+' si guul leh ayaa loo badalay!');
+}
+
+// ===== TOGGLE PASSED =====
+async function togglePassed(sid,cls,current){
+  if(needOnline())return;
+  if(!isAdmin()){toast('Admin kaliya ayaa calaamadin kara dhaafid','error');return;}
+  const newVal=!current;
+  const{error}=await db.from('students').update({passed:newVal}).eq('id',sid);
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  const st=students.find(s=>s.id===sid);
+  if(st) st.passed=newVal;
+  toast(newVal?'Ardaygu waa la calaamadeeyay — Dhaafid! ✓':'Calaamadda waa la saaray');
+  currentClass=cls;
+  refreshAccordion();
+}
+
+// ===== UNDO PAYMENT =====
+async function undoPayment(pid,cls){
+  if(String(pid).startsWith('q_')){
+    if(!confirm('Ma tirtirtaa lacagtan aan weli la dirin?'))return;
+    removePending(pid);toast('Lacagta waa la tirtiray');currentClass=cls;refreshAccordion();refreshDash();return;
+  }
+  if(needOnline())return;
+  if(!confirm('Ma hubtaa inaad lacagtaan soo celiso?'))return;
+  const{error}=await db.from('payments').delete().eq('id',pid);
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  allPayments=allPayments.filter(p=>p.id!==pid);
+  toast('Lacagta waa la soo celiyey!');
+  currentClass=cls;
+  refreshAccordion();refreshDash();
+}
+let editStudentId=null;
+function openEditModal(sid){
+  const s=students.find(x=>x.id===sid);
+  if(!s)return;
+  editStudentId=sid;
+  document.getElementById('edit-modal-title').textContent='Wax ka Badal — '+s.name;
+  document.getElementById('edit-name').value=s.name||'';
+  document.getElementById('edit-fee').value=s.monthly_fee||'';
+  document.getElementById('edit-parent').value=s.parent_name||'';
+  document.getElementById('edit-phone').value=s.phone||'';
+  document.getElementById('edit-exempt').checked=s.exempt||false;
+  document.getElementById('edit-section').value=s.section||'';
+  refreshSecWrap();
+  const sel=document.getElementById('edit-class');
+  sel.innerHTML=CLASSES.map(c=>`<option value="${c}"${c===s.class?' selected':''}>${c}</option>`).join('');
+  document.getElementById('edit-modal').style.display='flex';
+}
+function openMoveModal(sid,name,cls){openEditModal(sid);}
+
+async function submitEditStudent(){
+  if(needOnline())return;
+  if(!editStudentId)return;
+  const name=document.getElementById('edit-name').value.trim();
+  const cls=document.getElementById('edit-class').value;
+  const fee=parseFloat(document.getElementById('edit-fee').value)||0;
+  const parent_name=document.getElementById('edit-parent').value.trim();
+  const phone=document.getElementById('edit-phone').value.trim();
+  const exempt=document.getElementById('edit-exempt').checked;
+  if(!name){toast('Magaca geli!','error');return;}
+  if(fee<=0){toast('Lacagta bisha geli!','error');return;}
+  const dupE=findDup(name,editStudentId);
+  if(dupE){toast('Magacan hore ayaa loo diwaangeliyey ('+dupE.class+') — ardayga kale ayuu leeyahay','error');return;}
+  const upd={name,class:cls,monthly_fee:fee,parent_name,phone,exempt};
+  const oldSt=students.find(x=>x.id===editStudentId)||{};
+  const newSec=classQualifies(cls)?document.getElementById('edit-section').value:(oldSt.section||'');
+  if(isAdmin()&&newSec!==(oldSt.section||''))upd.section=newSec||null;
+  const{error}=await db.from('students').update(upd).eq('id',editStudentId);
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  const st=students.find(s=>s.id===editStudentId);
+  if(st){st.name=name;st.class=cls;st.monthly_fee=fee;st.parent_name=parent_name;st.phone=phone;st.exempt=exempt;if('section' in upd)st.section=upd.section;}
+  document.getElementById('edit-modal').style.display='none';
+  toast('Xogta ardayga waa la cusboonaysiiyey!');
+  currentClass=cls;
+  refreshAccordion();refreshDash();
+}
+async function addStudent(){
+  if(needOnline())return;
+  const name=document.getElementById('f-name').value.trim();
+  const cls=document.getElementById('f-class').value;
+  const fee=parseFloat(document.getElementById('f-fee').value)||0;
+  const parent_name=document.getElementById('f-parent').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  const exempt=document.getElementById('f-exempt').checked;
+  if(!name){toast('Magaca ardayga geli!','error');return;}
+  if(!cls){toast('Fasalka dooro!','error');return;}
+  if(fee<=0){toast('Lacagta bisha geli!','error');return;}
+  const dup=findDup(name);
+  if(dup){toast('Ardaygan hore ayaa loo diwaangeliyey ('+dup.class+') — lama ogola in mar kale la geliyo','error');return;}
+  const row={name,class:cls,monthly_fee:fee,parent_name,phone,exempt};
+  const secV=(isAdmin()&&classQualifies(cls))?document.getElementById('f-section').value:'';
+  if(secV)row.section=secV;
+  const{data,error}=await db.from('students').insert(row).select();
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  students.push(data[0]);
+  ['f-name','f-fee','f-parent','f-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-class').value='';
+  document.getElementById('f-exempt').checked=false;
+  document.getElementById('f-section').value='';
+  refreshSecWrap();
+  toast('Ardaygu si guul leh ayuu uga diiwaangalay!');
+  refreshDash();renderClassBoxes();
+}
+
+// ===== DELETE STUDENT =====
+async function deleteStudent(id,cls){
+  if(needOnline())return;
+  if(!isAdmin()){toast('Adiga kuma haysid xuquuqda','error');return;}
+  if(!confirm('Ma hubtaa inaad tirtirto ardaygan?'))return;
+  await db.from('students').delete().eq('id',id);
+  students=students.filter(s=>s.id!==id);
+  allPayments=allPayments.filter(p=>p.student_id!==id);
+  toast('Ardaygu waa la tirtiray');
+  refreshAccordion();refreshDash();
+}
+
+// ===== EXPENSES (KHARASHAAD) =====
+async function addExpense(){
+  if(needOnline())return;
+  if(!isAdmin()){toast('Adiga kuma haysid xuquuqda — Admin kaliya','error');return;}
+  const name=document.getElementById('kh-name').value.trim();
+  const type=document.getElementById('kh-type').value;
+  const amount=parseFloat(document.getElementById('kh-amount').value)||0;
+  const month=document.getElementById('kh-month').value;
+  const year=document.getElementById('kh-year').value;
+  const note=document.getElementById('kh-note').value.trim();
+  if(!name){toast('Magaca kharashaadka geli!','error');return;}
+  if(amount<=0){toast('Lacagta geli!','error');return;}
+  const{data,error}=await db.from('expenses').insert({name,type,amount,month,year,note}).select();
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  expenses.unshift(data[0]);
+  ['kh-name','kh-amount','kh-note'].forEach(id=>document.getElementById(id).value='');
+  toast('Kharashaadku waa la kaydiyey!');
+  selKhMonth=month;
+  renderKhMonthChips();renderExpenseList();renderTeachers();refreshDash();
+}
+
+async function deleteExpense(id){
+  if(needOnline())return;
+  if(!isAdmin()){toast('Adiga kuma haysid xuquuqda','error');return;}
+  if(!confirm('Ma hubtaa inaad tirtirto kharashaadkan?'))return;
+  await db.from('expenses').delete().eq('id',id);
+  expenses=expenses.filter(e=>e.id!==id);
+  toast('Kharashaadku waa la tirtiray');
+  renderExpenseList();renderTeachers();refreshDash();
+}
+
+function renderExpenseList(){
+  const el=document.getElementById('kh-list');
+  let list=expenses.filter(e=>e.month===selKhMonth&&e.year===selYear&&!e.teacher_id);
+  if(selKhFilter!=='all') list=list.filter(e=>e.type===selKhFilter);
+  const total=list.reduce((s,e)=>s+Number(e.amount),0);
+
+  if(!list.length){el.innerHTML='<div class="empty">Kharashaad ma jiro bishaan</div>';return;}
+
+  const byType={};
+  list.forEach(e=>{byType[e.type]=(byType[e.type]||0)+Number(e.amount);});
+
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;margin-bottom:8px;border-bottom:2px solid #fde8e8">
+      <span style="font-size:13px;font-weight:700;color:#666">Wadarta Bishaan</span>
+      <span style="font-size:18px;font-weight:800;color:#c0392b">$${total.toFixed(2)}</span>
+    </div>
+    ${list.map(e=>`
+    <div class="kh-item">
+      <div>
+        <div class="kh-name">${e.name}</div>
+        <div class="kh-meta">${e.note||''}</div>
+        <span class="kh-type ${KH_COLORS[e.type]||'other'}">${KH_TYPES[e.type]||e.type}</span>
+      </div>
+      <div style="text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="kh-amount">$${Number(e.amount).toFixed(2)}</div>
+        ${isAdmin()?`<button class="del-btn-sm" onclick="deleteExpense('${e.id}')">Tirtir</button>`:''}
+      </div>
+    </div>`).join('')}`;
+}
+
+// ===== DASHBOARD =====
+function refreshDash(){
+  const yr=selYear,mo=selMonth;
+  let totalFee=0,collected=0;
+  students.forEach(s=>{
+    if(!billable(s,yr,mo)) return; // skip exempt + graduated (unpaid) students
+    const fee=Number(s.monthly_fee);totalFee+=fee;
+    collected+=Math.min(getPaid(s.id,yr,mo),fee);
+  });
+  const totalExp=expenses.filter(e=>e.month===mo&&e.year===yr).reduce((s,e)=>s+Number(e.amount),0);
+  const net=collected-totalExp;
+  const pending=totalFee-collected;
+  const rate=totalFee>0?Math.round((collected/totalFee)*100):0;
+  const passedN=students.filter(s=>s.passed).length;
+  document.getElementById('st-total').textContent=students.length-passedN;
+  const enL=currentLang==='en';
+  document.getElementById('st-passed').innerHTML='<span dir="ltr" style="unicode-bidi:isolate;background:#efe6fa;color:#6b1a8a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px">🎓 '+(enL?'Graduated':'Dhaafid')+': '+passedN+'</span><span dir="ltr" style="unicode-bidi:isolate;background:#eef1ee;color:#555;font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px">'+(enL?'Total':'Wadar')+': '+students.length+'</span>';
+  document.getElementById('st-collected').textContent='$'+collected.toFixed(2);
+  document.getElementById('st-pending').textContent='$'+pending.toFixed(2);
+  document.getElementById('st-rate').textContent=rate+'%';
+  document.getElementById('st-expenses').textContent='$'+totalExp.toFixed(2);
+  document.getElementById('st-net').textContent=(net>=0?'+':'')+net.toFixed(2)+'$';
+  document.getElementById('st-net').style.color=net>=0?'#1a7a3f':'#c0392b';
+  document.getElementById('dash-progress').style.width=rate+'%';
+  document.getElementById('dash-cl').textContent='Collected: $'+collected.toFixed(2);
+  document.getElementById('dash-tl').textContent='Expected: $'+totalFee.toFixed(2);
+  const unpaid=students.filter(s=>billable(s,yr,mo)&&getPaid(s.id,yr,mo)<Number(s.monthly_fee));
+  const el=document.getElementById('dash-unpaid');
+  if(!unpaid.length){el.innerHTML='<div class="empty" style="color:#1a7a3f">Ardaydii oo dhan lacagtooda way bixiyeen!</div>';return;}
+  el.innerHTML=unpaid.map(s=>{
+    const paid=getPaid(s.id,yr,mo);
+    const rem=(Number(s.monthly_fee)-paid).toFixed(2);
+    return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px dashed #eee">
+      <div>
+        <div style="font-size:13px;font-weight:700">${s.name}</div>
+        <div style="font-size:11px;color:#888">${s.class||'-'}${s.parent_name?' · '+s.parent_name:''}${s.phone?' · '+s.phone:''}</div>
+      </div>
+      <div style="text-align:left"><div style="font-size:14px;font-weight:800;color:#c0392b">$${rem}</div>${s.phone?`<button class="btn-edit" style="background:#e3f5ee;color:#128c7e;margin-top:4px" onclick="sendReminder('${s.id}')">💬</button>`:''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== REPORT =====
+function renderReport(){
+  const year=document.getElementById('r-year').value;
+  const cls=document.getElementById('r-class').value;
+  const filtered=cls?students.filter(s=>s.class===cls):students;
+  const barsEl=document.getElementById('report-bars');
+  const sumEl=document.getElementById('report-summary');
+  if(!filtered.length&&!expenses.length){barsEl.innerHTML='<div class="empty">Xog ma jirto weli</div>';sumEl.innerHTML='';return;}
+  let yearC=0,yearE=0,yearExp=0;
+  const rows=MONTHS_FULL.map((mname,i)=>{
+    const m=String(i+1).padStart(2,'0');
+    let mc=0,me=0;
+    filtered.forEach(s=>{
+      if(!billable(s,year,m)) return;
+      const fee=Number(s.monthly_fee);me+=fee;
+      mc+=Math.min(getPaid(s.id,year,m),fee);
+    });
+    const exp=expenses.filter(e=>e.month===m&&e.year===year).reduce((s,e)=>s+Number(e.amount),0);
+    yearC+=mc;yearE+=me;yearExp+=exp;
+    return{mname:mname.slice(0,3),mc,me,exp,r:me>0?Math.round((mc/me)*100):0};
+  });
+  const bc=r=>r>=100?'#1a7a3f':r>50?'#c49a2a':'#c0392b';
+  barsEl.innerHTML=rows.map(({mname,mc,me,exp,r})=>`
+    <div class="report-bar-row">
+      <div class="report-bar-label">${mname}</div>
+      <div class="report-bar-track"><div class="report-bar-fill" style="width:${r}%;background:${bc(r)}"></div></div>
+      <div class="report-bar-pct" style="color:${bc(r)}">${r}%</div>
+      <div style="font-size:10px;color:#888;min-width:90px;text-align:left">$${mc.toFixed(0)} in · $${exp.toFixed(0)} out</div>
+    </div>`).join('');
+  const yr=yearE>0?Math.round((yearC/yearE)*100):0;
+  const netYear=yearC-yearExp;
+  sumEl.innerHTML=`
+    <div class="summary-row"><span>Wadarta la rabay ${year}</span><span>$${yearE.toFixed(2)}</span></div>
+    <div class="summary-row"><span>La ururiyey</span><span style="color:#1a7a3f">$${yearC.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Aan la uruurin</span><span style="color:#c0392b">$${(yearE-yearC).toFixed(2)}</span></div>
+    <div class="summary-row"><span>Kharashaadka ${year}</span><span style="color:#c0392b">$${yearExp.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Faa'iidada ${year}</span><span style="color:${netYear>=0?'#1a7a3f':'#c0392b'}">${netYear>=0?'+':''}$${netYear.toFixed(2)}</span></div>
+    <div class="summary-row"><span>Heerka lacag-bixinta</span><span style="color:${yr>=80?'#1a7a3f':'#c49a2a'}">${yr}%</span></div>`;
+}
+
+// ===== QAYBAHA FASALKA (SECTIONS) =====
+const SEC={'1':'قسم الأول','2':'قسم الثاني'};
+function escH(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function applySectionUI(){refreshSecWrap();}
+const PAY_INFO='Ku iibso 466658 ama Edahab 736692';
+const SPLIT_MIN=60;
+function classQualifies(cls){
+  return students.filter(x=>x.class===cls).length>=SPLIT_MIN||students.some(x=>x.class===cls&&x.section);
+}
+function refreshSecWrap(){
+  const a=document.getElementById('f-class'),b=document.getElementById('edit-class');
+  const w1=document.getElementById('f-section-wrap'),w2=document.getElementById('edit-section-wrap');
+  if(w1)w1.style.display=(isAdmin()&&a&&classQualifies(a.value))?'':'none';
+  if(w2)w2.style.display=(isAdmin()&&b&&classQualifies(b.value))?'':'none';
+}
+const secView={};
+function billable(s,yr,mo){
+  if(s.exempt)return false;
+  if(s.passed)return getPaid(s.id,yr,mo)>=Number(s.monthly_fee);
+  return true;
+}
+function normName(t){return String(t||'').toLowerCase().replace(/\s+/g,' ').trim();}
+function findDup(name,exceptId){const n=normName(name);return students.find(x=>x.id!==exceptId&&normName(x.name)===n);}
+function secCounts(list){
+  const c={paid:0,partial:0,unpaid:0,exempt:0,passed:0,billable:0};
+  list.forEach(x=>{
+    if(x.exempt){c.exempt++;return;}
+    const pd=getPaid(x.id,selYear,selMonth),fee=Number(x.monthly_fee);
+    if(x.passed&&pd<fee){c.passed++;return;}
+    if(pd>=fee)c.paid++;else if(pd>0)c.partial++;else c.unpaid++;
+    c.billable++;
+  });
+  return c;
+}
+function chooseSection(cls,k){
+  if(k===null)delete secView[cls];else secView[cls]=k;
+  currentClass=cls;
+  refreshAccordion();
+}
+let splitCls=null;
+function openSplitModal(cls){
+  splitCls=cls;
+  const list=students.filter(s=>s.class===cls).sort((a,b)=>a.name.localeCompare(b.name,'so'));
+  document.getElementById('split-title').textContent='✂️ '+cls;
+  document.getElementById('split-list').innerHTML=list.map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><span style="font-size:13px;font-weight:600">${escH(s.name)}</span><select class="split-sel" data-id="${s.id}" style="width:auto;margin:0"><option value="">Aan la qaybin</option><option value="1"${s.section==='1'?' selected':''}>${SEC['1']}</option><option value="2"${s.section==='2'?' selected':''}>${SEC['2']}</option></select></div>`).join('');
+  document.getElementById('split-modal').style.display='flex';
+}
+function autoSplit(){
+  const els=[...document.querySelectorAll('.split-sel')],half=Math.ceil(els.length/2);
+  els.forEach((e,i)=>e.value=i<half?'1':'2');
+}
+function clearSplit(){document.querySelectorAll('.split-sel').forEach(e=>e.value='');}
+async function saveSplit(){
+  if(needOnline())return;
+  const changes=[...document.querySelectorAll('.split-sel')].map(e=>({id:e.dataset.id,sec:e.value||null}))
+    .filter(c=>{const st=students.find(x=>x.id===c.id);return st&&(st.section||null)!==c.sec;});
+  if(!changes.length){document.getElementById('split-modal').style.display='none';return;}
+  const results=await Promise.all(changes.map(c=>db.from('students').update({section:c.sec}).eq('id',c.id)));
+  const bad=results.find(r=>r.error);
+  if(bad){toast('Khalad: '+bad.error.message+' — hubi inaad Supabase ku darteen column-ka "section"','error');return;}
+  changes.forEach(c=>{const st=students.find(x=>x.id===c.id);if(st)st.section=c.sec;});
+  document.getElementById('split-modal').style.display='none';
+  toast('Qaybaha waa la kaydiyey!');
+  currentClass=splitCls;
+  delete secView[splitCls];
+  refreshAccordion();
+}
+
+// ===== QAYB-BIXIYAYAASHA (YELLOW LIST) =====
+function showPartial(cls){showStatusList(cls,'partial');}
+function showStatusList(cls,kind){
+  const view=secView[cls];
+  let list=students.filter(s=>s.class===cls&&!s.exempt);
+  if(view!==undefined)list=list.filter(s=>(s.section||'0')===view);
+  const fe=s=>Number(s.monthly_fee),pd=s=>getPaid(s.id,selYear,selMonth);
+  list=list.filter(s=>{
+    if(s.passed&&pd(s)<fe(s))return false;
+    if(kind==='paid')return pd(s)>=fe(s);
+    if(kind==='partial')return pd(s)>0&&pd(s)<fe(s);
+    return pd(s)<=0;
+  });
+  const bil=MONTHS_FULL[parseInt(selMonth)-1]+' '+selYear;
+  const titles={paid:'✅ Bixiyey',partial:'🟡 Qayb bixiyey',unpaid:'❌ Lagu leeyahay (lama bixin)'};
+  document.getElementById('partial-title').textContent=titles[kind]+' — '+bil;
+  document.getElementById('partial-sub').textContent=cls+(view!==undefined?' · '+(view==='0'?'Aan la qaybin':SEC[view]):'');
+  let tp=0,tr=0;
+  const empty={paid:'Arday si buuxda u bixiyey ma jiro',partial:'Arday qayb bixiyey ma jiro',unpaid:'Dhammaan way bixiyeen 🎉'};
+  document.getElementById('partial-list').innerHTML=list.length?list.map(s=>{
+    const fee=fe(s),p=pd(s),rem=Math.max(0,fee-p);tp+=p;tr+=rem;
+    const amts=kind==='paid'?`<span style="color:#1a7a3f">Bixiyey: <b>${money(p)}</b></span>`
+      :kind==='partial'?`<span style="color:#1a7a3f">Bixiyey: <b>${money(p)}</b></span><span style="color:#c0392b">Maqan: <b>${money(rem)}</b></span>`
+      :`<span style="color:#c0392b">Lagu leeyahay: <b>${money(rem)}</b></span>`;
+    const btns=kind==='paid'?'':`<button class="btn-edit" onclick="payFromPartial('${s.id}')">Lacag geli</button>`;
+    return `<div style="padding:10px 0;border-bottom:1px solid #eee"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:700;font-size:14px">${escH(s.name)}</div><div style="font-size:12px;color:#888">Bisha: ${money(fee)}</div></div>
+    <div style="display:flex;gap:14px;font-size:13px;margin-top:4px">${amts}</div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${btns}<button class="btn-edit" onclick="document.getElementById('partial-modal').style.display='none';openHistory('${s.id}')">📋 ${LANG[currentLang].hist_btn}</button>${kind!=='paid'&&s.phone?`<button class="btn-edit" style="background:#e3f5ee;color:#128c7e" onclick="sendReminder('${s.id}')">💬</button>`:''}</div></div>`;
+  }).join('')+`<div style="margin-top:12px;padding:10px;background:#f4f6f4;border-radius:8px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px"><span dir="ltr">${list.length} arday</span><span dir="ltr">${kind==='paid'?'La ururiyey '+money(tp):kind==='partial'?'Bixiyey '+money(tp)+' · Maqan '+money(tr):'Wadar maqan '+money(tr)}</span></div>`:`<div class="empty">${empty[kind]}</div>`;
+  document.getElementById('partial-modal').style.display='flex';
+}
+function payFromPartial(sid){
+  const s=students.find(x=>x.id===sid);if(!s)return;
+  const fee=Number(s.monthly_fee),rem=Math.max(0,fee-getPaid(s.id,selYear,selMonth));
+  document.getElementById('partial-modal').style.display='none';
+  openPayModal(s.id,s.name,rem,fee,s.class);
+}
+
+// ===== MACALIMIINTA (TEACHERS) =====
+let teachers=[],teachersErr='',editTeacherId=null;
+function salaryExp(t){return expenses.find(e=>e.type==='salary'&&e.month===selKhMonth&&e.year===selYear&&(e.teacher_id===t.id||(!e.teacher_id&&e.name===t.name)));}
+function renderTeachers(){
+  const el=document.getElementById('tc-list');if(!el)return;
+  if(teachersErr){el.innerHTML='<div class="empty" style="color:#c0392b">Table-ka macalimiinta weli ma jiro. Supabase SQL Editor ku orod koodhka SQL-ka ee macalimiinta, kadibna dib u cusboonaysii.<br><small>'+escH(teachersErr)+'</small></div>';return;}
+  if(!teachers.length){el.innerHTML='<div class="empty">Macallin lama diiwaangelin weli</div>';return;}
+  let tot=0,paidT=0;
+  const cards=teachers.map(t=>{
+    const sal=Number(t.salary)||0,pe=salaryExp(t);tot+=sal;if(pe)paidT+=Number(pe.amount);
+    return `<div class="tc-card${pe?' paid':''}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div style="font-weight:800;font-size:14px">${escH(t.name)}</div>
+      <div style="font-size:12px;color:#666;margin-top:2px">${t.phone?'📞 <a href="tel:'+escH(t.phone)+'" style="color:#1a6b8a">'+escH(t.phone)+'</a> · ':''}🕒 ${escH(t.shift||'-')}</div></div>
+      <div style="text-align:left"><div style="font-weight:800;color:#c0392b">${money(sal)}</div><div style="font-size:10px;color:#888">bishii</div></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">
+        ${pe?`<span style="background:#1a7a3f;color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px">✅ La bixiyey ${money(pe.amount)}</span><button class="btn-edit" style="background:#fde8e8;color:#c0392b" onclick="deleteExpense('${pe.id}')">↩ Soo celi</button>`
+        :`<span style="background:#fde8e8;color:#c0392b;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px">⏳ Lama bixin</span><button class="btn-pay" onclick="paySalary('${t.id}')">Bixi mushaharka</button>`}
+        <button class="btn-edit" onclick="editTeacher('${t.id}')">Wax ka badal</button><button class="btn-del-s" onclick="deleteTeacher('${t.id}')">Tirtir</button>
+      </div></div>`;
+  }).join('');
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;padding:8px 4px;margin-bottom:8px;border-bottom:2px solid #fde8e8;font-size:13px;font-weight:700"><span style="color:#666">${teachers.length} macallin · Mushaharka la bixiyey</span><span style="color:#c0392b">${money(paidT)} / ${money(tot)}</span></div>`+cards;
+}
+function resetTeacherForm(){
+  editTeacherId=null;
+  ['tc-name','tc-phone','tc-salary'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tc-shift').selectedIndex=0;
+  document.getElementById('tc-form-title').textContent='Macallin Cusub Ku Dar';
+  document.getElementById('tc-save-btn').textContent='Kaydi macallinka';
+  document.getElementById('tc-cancel-btn').style.display='none';
+}
+function editTeacher(id){
+  const t=teachers.find(x=>x.id===id);if(!t)return;
+  editTeacherId=id;
+  document.getElementById('tc-name').value=t.name||'';
+  document.getElementById('tc-phone').value=t.phone||'';
+  document.getElementById('tc-shift').value=t.shift||'Subax';
+  document.getElementById('tc-salary').value=t.salary||'';
+  document.getElementById('tc-form-title').textContent='Macallinka wax ka badal';
+  document.getElementById('tc-save-btn').textContent='Kaydi isbeddelka';
+  document.getElementById('tc-cancel-btn').style.display='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function saveTeacher(){
+  if(needOnline())return;
+  if(!isAdmin()){toast('Admin kaliya','error');return;}
+  const name=document.getElementById('tc-name').value.trim().replace(/\s+/g,' ');
+  const phone=document.getElementById('tc-phone').value.trim();
+  const shift=document.getElementById('tc-shift').value;
+  const salary=parseFloat(document.getElementById('tc-salary').value)||0;
+  if(name.split(' ').length<3){toast('Geli magaca macallinka oo saddexan','error');return;}
+  if(!phone){toast('Geli lambarka telefoonka','error');return;}
+  if(salary<=0){toast('Geli mushaharka','error');return;}
+  const n=normName(name);
+  if(teachers.some(t=>t.id!==editTeacherId&&normName(t.name)===n)){toast('Macallinkan hore ayaa loo diwaangeliyey','error');return;}
+  const row={name,phone,shift,salary};
+  if(editTeacherId){
+    const{error}=await db.from('teachers').update(row).eq('id',editTeacherId);
+    if(error){toast('Khalad: '+error.message,'error');return;}
+    const t=teachers.find(x=>x.id===editTeacherId);if(t)Object.assign(t,row);
+    toast('Macallinka waa la cusboonaysiiyey');
+  } else {
+    const{data,error}=await db.from('teachers').insert(row).select();
+    if(error){toast('Khalad: '+error.message,'error');return;}
+    teachers.push(data[0]);toast('Macallinka waa la kaydiyey!');
+  }
+  teachersErr='';resetTeacherForm();renderTeachers();
+}
+async function deleteTeacher(id){
+  if(needOnline())return;
+  if(!isAdmin())return;
+  const t=teachers.find(x=>x.id===id);
+  if(!confirm('Ma tirtirtaa '+(t?t.name:'macallinkan')+'? Mushaharradii hore ee la bixiyey way ahaan doonaan kharashaadka.'))return;
+  const{error}=await db.from('teachers').delete().eq('id',id);
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  teachers=teachers.filter(x=>x.id!==id);renderTeachers();toast('Macallinka waa la tirtiray');
+}
+async function paySalary(id){
+  if(needOnline())return;
+  if(!isAdmin())return;
+  const t=teachers.find(x=>x.id===id);if(!t)return;
+  if(salaryExp(t)){toast('Mushaharka bishaan hore ayaa la bixiyey','error');return;}
+  const bil=MONTHS_FULL[parseInt(selKhMonth)-1]+' '+selYear;
+  if(!confirm('Bixi mushaharka '+t.name+' ('+money(t.salary)+') — '+bil+'?'))return;
+  const row={name:t.name,type:'salary',amount:Number(t.salary),month:selKhMonth,year:selYear,note:'Mushahar — '+(t.shift||''),teacher_id:t.id};
+  let r=await db.from('expenses').insert(row).select();
+  if(r.error&&/teacher_id/i.test(r.error.message)){delete row.teacher_id;r=await db.from('expenses').insert(row).select();}
+  if(r.error){toast('Khalad: '+r.error.message,'error');return;}
+  expenses.unshift(r.data[0]);
+  toast('Mushaharka waa la diiwaangeliyey!');
+  renderTeachers();renderExpenseList();refreshDash();
+}
+
+// ===== TAARIIKHDA LACAG-BIXINTA =====
+const money=n=>'$'+Number(n).toFixed(2);
+function openHistory(sid){
+  const s=students.find(x=>x.id===sid);if(!s)return;
+  const list=allPayments.filter(p=>p.student_id===sid).sort((a,b)=>(b.year+b.month).localeCompare(a.year+a.month));
+  document.getElementById('history-title').textContent='Taariikhda — '+s.name;
+  document.getElementById('history-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee">
+    <div><div style="font-size:13px;font-weight:700">${MONTHS_FULL[parseInt(p.month)-1]} ${p.year}</div><div style="font-size:11px;color:#888">${(p.created_at||'').slice(0,10)} · ${escH(p.method||'')}${p._pending?' · <b style="color:#b7791f">⏳ la sugayo</b>':''}</div></div>
+    <div style="text-align:left"><div style="font-weight:800;color:#1a7a3f">${money(p.amount_paid)}</div>
+    <button class="btn-edit" onclick="showReceipt('${p.id}')">🧾</button> <button class="btn-edit" style="background:#fde8e8;color:#c0392b" onclick="undoFromHistory('${p.id}','${sid}')">↩</button></div></div>`).join(''):'<div class="empty">Weli lacag lama bixin</div>';
+  document.getElementById('history-modal').style.display='flex';
+}
+async function undoFromHistory(pid,sid){
+  if(String(pid).startsWith('q_')){
+    if(!confirm('Ma tirtirtaa lacagtan aan weli la dirin?'))return;
+    removePending(pid);toast('Lacagta waa la tirtiray');refreshAccordion();refreshDash();openHistory(sid);return;
+  }
+  if(needOnline())return;
+  if(!confirm('Ma hubtaa inaad lacagtaan soo celiso?'))return;
+  const{error}=await db.from('payments').delete().eq('id',pid);
+  if(error){toast('Khalad: '+error.message,'error');return;}
+  allPayments=allPayments.filter(p=>p.id!==pid);
+  toast('Lacagta waa la soo celiyey!');
+  refreshAccordion();refreshDash();openHistory(sid);
+}
+
+// ===== RASIID + WHATSAPP =====
+function waLink(phone,txt){
+  let d=String(phone||'').replace(/\D/g,'');
+  if(d.startsWith('0'))d='252'+d.slice(1);
+  return 'https://wa.me/'+d+'?text='+encodeURIComponent(txt);
+}
+function smsLink(phone,txt){
+  let d=String(phone||'').replace(/\D/g,'');
+  if(d.startsWith('0'))d='252'+d.slice(1);
+  return 'sms:+'+d+'?body='+encodeURIComponent(txt);
+}
+function openSendChoice(phone,txt,title){
+  document.getElementById('send-title').textContent=title;
+  document.getElementById('send-text').textContent=txt;
+  document.getElementById('send-wa').href=waLink(phone,txt);
+  document.getElementById('send-sms').href=smsLink(phone,txt);
+  document.getElementById('send-modal').style.display='flex';
+}
+function receiptText(p){
+  const s=students.find(x=>x.id===p.student_id)||{};
+  return 'RASIID LACAG BIXIN\nMadarasada\n\nArdayga: '+s.name+'\nFasalka: '+(s.class||'-')+(s.section?' ('+SEC[s.section]+')':'')+'\nBisha: '+MONTHS_FULL[parseInt(p.month)-1]+' '+p.year+'\nLacagta: '+money(p.amount_paid)+'\nQaabka: '+(p.method||'-')+'\nTaariikhda: '+(p.created_at||new Date().toISOString()).slice(0,10)+'\n\nWaad ku mahadsan tahay.';
+}
+let curReceipt='';
+function showReceipt(pid){
+  const p=allPayments.find(x=>x.id===pid);if(!p)return;
+  const s=students.find(x=>x.id===p.student_id)||{};
+  curReceipt=receiptText(p);
+  document.getElementById('receipt-text').textContent=curReceipt;
+  const wa=document.getElementById('receipt-wa');
+  const sm=document.getElementById('receipt-sms');
+  if(s.phone){wa.href=waLink(s.phone,curReceipt);wa.style.display='block';sm.href=smsLink(s.phone,curReceipt);sm.style.display='block';}else{wa.style.display='none';sm.style.display='none';}
+  document.getElementById('history-modal').style.display='none';
+  document.getElementById('receipt-modal').style.display='flex';
+}
+function printReceipt(){
+  const w=window.open('','_blank');
+  if(!w){toast('Browser-ku wuu xiray daaqadda — ogolow popup','error');return;}
+  w.document.write('<pre style="font:16px/1.6 sans-serif;white-space:pre-wrap;padding:24px">'+escH(curReceipt)+'</pre>');
+  w.document.close();w.focus();w.print();
+}
+function sendReminder(sid){
+  const s=students.find(x=>x.id===sid);if(!s||!s.phone){toast('Lambar telefoon ma jiro','error');return;}
+  const fee=Number(s.monthly_fee),paidNow=getPaid(s.id,selYear,selMonth),rem=Math.max(0,fee-paidNow);
+  const bil=MONTHS_FULL[parseInt(selMonth)-1]+' '+selYear;
+  const txt=paidNow>0
+    ? 'Salaan '+(s.parent_name||'')+'. Waxaan idiin xusuusinaynaa in lacagta madarasada ee ardayga '+s.name+' bisha '+bil+' ay ka dhiman tahay '+money(rem)+'. Fadlan ku soo dir: '+PAY_INFO+'. Mahadsanid.'
+    : 'Salaan '+(s.parent_name||'')+'. Fadlan so bixi lacagta madarasada ee ardayga '+s.name+' bisha '+bil+' ('+money(fee)+'). Ku soo dir: '+PAY_INFO+'. Mahadsanid.';
+  openSendChoice(s.phone,txt,'Xusuusin — '+s.name);
+}
+
+// ===== BACKUP / EXPORT =====
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();}
+function exportBackup(){
+  if(!isAdmin())return;
+  dl('madarasada-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({students,payments:allPayments,expenses,teachers},null,1),'application/json');
+}
+function exportCSV(kind){
+  if(!isAdmin())return;
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  let rows;
+  if(kind==='students'){
+    rows=[['Magac','Fasal','Qayb','Lacag bisha','Waalid','Telefoon','Bilaash','Dhaafid'],...students.map(s=>[s.name,s.class,s.section?SEC[s.section]:'',s.monthly_fee,s.parent_name,s.phone,s.exempt?'Haa':'Maya',s.passed?'Haa':'Maya'])];
+  } else {
+    rows=[['Arday','Fasal','Sannad','Bil','Lacag','Qaab','Taariikh'],...allPayments.map(p=>{const s=students.find(x=>x.id===p.student_id)||{};return[s.name,s.class,p.year,p.month,p.amount_paid,p.method,(p.created_at||'').slice(0,10)];})];
+  }
+  dl((kind==='students'?'ardayda':'lacagaha')+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');
+}
+
+// ===== OFFLINE: CACHE + QUEUE =====
+const CACHE_KEY='mad-cache-v1',QUEUE_KEY='mad-queue-v1';
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function isNetErr(e){return /fetch|network|failed|offline|timeout|load failed/i.test((e&&e.message)||'');}
+function needOnline(){
+  if(!navigator.onLine||!db){toast('Internet ayaa loo baahan yahay — hawshan offline ma shaqayso','error');return true;}
+  return false;
+}
+function saveCache(){
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({t:Date.now(),students,payments:allPayments.filter(p=>!p._pending),expenses,teachers}));cacheTime=Date.now();}catch(e){}
+}
+function loadCache(){
+  try{
+    const c=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');
+    if(!c||!c.students)return false;
+    students=c.students||[];allPayments=c.payments||[];expenses=c.expenses||[];teachers=c.teachers||[];teachersErr='';
+    cacheTime=c.t||0;return true;
+  }catch(e){return false;}
+}
+function getQueue(){try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');}catch(e){return [];}}
+function setQueue(q){try{localStorage.setItem(QUEUE_KEY,JSON.stringify(q));}catch(e){toast('Keydinta telefoonka way buuxsantay','error');}}
+function mergePending(){
+  allPayments=allPayments.filter(p=>!p._pending);
+  getQueue().forEach(it=>allPayments.push(Object.assign({id:'q_'+it.cid,created_at:new Date(it.ts).toISOString(),_pending:true},it.row)));
+}
+function removePending(pid){
+  const cid=String(pid).slice(2);
+  setQueue(getQueue().filter(x=>x.cid!==cid));
+  mergePending();renderNetBar();
+}
+function queuePayment(row){
+  const cid=uid();
+  const q=getQueue();q.push({cid,ts:Date.now(),row});setQueue(q);
+  mergePending();
+  closePayModal();
+  toast('📴 Lacagta waa la keydiyey — waxaa la diri doonaa marka internet yimaado');
+  setTimeout(()=>showReceipt('q_'+cid),60);
+  refreshAccordion();refreshDash();renderNetBar();
+}
+async function syncQueue(){
+  if(syncing||!db||!navigator.onLine)return;
+  if(!getQueue().length)return;
+  syncing=true;renderNetBar();
+  let ok=0,fail=0;
+  for(const it of getQueue()){
+    try{
+      const row=Object.assign({},it.row,{client_id:it.cid});
+      let r=await db.from('payments').insert(row).select();
+      const isDup=e=>e&&(e.code==='23505'||/duplicate key/i.test(e.message||''));
+      if(r.error&&!isDup(r.error)&&/client_id/i.test(r.error.message||'')){delete row.client_id;r=await db.from('payments').insert(row).select();}
+      if(r.error&&isDup(r.error)){ok++;setQueue(getQueue().filter(x=>x.cid!==it.cid));continue;}
+      if(r.error){if(isNetErr(r.error))break;fail++;continue;}
+      ok++;setQueue(getQueue().filter(x=>x.cid!==it.cid));
+    }catch(e){break;}
+  }
+  syncing=false;
+  if(ok){
+    try{const pr=await db.from('payments').select('*');if(!pr.error){allPayments=pr.data||[];saveCache();}}catch(e){}
+    mergePending();
+    try{refreshAccordion();}catch(e){}
+    refreshDash();
+    toast('✅ '+ok+' lacag waa la diray');
+  }
+  if(fail)toast(fail+' lacag ma dirmin — hubi xogta','error');
+  renderNetBar();
+}
+function renderNetBar(){
+  const el=document.getElementById('net-bar');if(!el)return;
+  const n=getQueue().length,off=!navigator.onLine;
+  if(!off&&!n&&!usingCache){el.style.display='none';return;}
+  const t=cacheTime?new Date(cacheTime).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
+  let h='';
+  if(off||usingCache)h+='<span>📴 Offline — xogta ugu dambeysay: '+t+'</span>';
+  if(n)h+='<span>⏳ '+n+' lacag la sugayo in la diro</span>'+((!off&&!syncing)?'<button onclick="syncQueue()" style="border:0;background:#1a7a3f;color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer">Diro hadda</button>':'');
+  el.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;background:#fff3cd;color:#7a5a00;border:1px solid #f0d080;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px;font-weight:700';
+  el.innerHTML=h;
+}
+window.addEventListener('offline',renderNetBar);
+window.addEventListener('online',()=>{
+  if(!sessionStorage.getItem('mad-user'))return;
+  if(usingCache)loadAll();else{renderNetBar();syncQueue();}
+});
+setInterval(()=>{if(sessionStorage.getItem('mad-user'))syncQueue();},60000);
+
+// ===== AUTO-PING — Supabase seegista ka hortag =====
+setInterval(async()=>{
+  try{ await db.from('students').select('id').limit(1); }catch(e){}
+}, 240000);
+
+// ===== PWA — Service Worker =====
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
+
+// ===== PWA — Install Prompt =====
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  // Show install banner
+  const banner=document.getElementById('install-banner');
+  if(banner) banner.style.display='flex';
+});
+window.addEventListener('appinstalled', ()=>{
+  const banner=document.getElementById('install-banner');
+  if(banner) banner.style.display='none';
+  deferredPrompt=null;
+});
+function installApp(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; });
+}
+</script>
+<!-- PWA INSTALL BANNER -->
+<div id="install-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#1a7a3f;color:#fff;padding:12px 16px;z-index:500;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -2px 10px rgba(0,0,0,0.2)">
+  <div>
+    <div style="font-size:13px;font-weight:700">App-ka ku rakib telefoonkaaga!</div>
+    <div style="font-size:11px;opacity:.85">Home screen-ka ku dar si aad si fudud ugu furto</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-shrink:0">
+    <button onclick="installApp()" style="background:#f0c040;color:#1a2e1a;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">Rakib</button>
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer">✕</button>
+  </div>
+</div>
+
+</body>
+</html>
